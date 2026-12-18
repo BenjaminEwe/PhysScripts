@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 1:
 
-* 3 Motion Along a Straight Line
 * 4 Motion in Two and Three Dimensions
 * 5 Newton's Laws of Motion
 * 6 Applications of Newton's Laws
@@ -42,3 +41,7 @@ OpenStax University Physics 2:
 * 13 Electromagnetic Induction (13.1–13.4)
 
 # Done
+
+OpenStax University Physics 1:
+
+* 3 Motion Along a Straight Line
