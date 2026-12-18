@@ -46,3 +46,8 @@ Example 1 solution using the commands.
 ```
 
 All worked examples are `###` headings under the single `## Worked Examples` section.
+
+Each new documentation page must be added to the `nav` list in `zensical.toml`
+at the repository root, otherwise it will not appear in the site navigation.
+CI builds the docs in strict mode on pull requests that touch them, so pages
+with broken links or bad references fail the build.
