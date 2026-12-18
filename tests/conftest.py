@@ -40,6 +40,15 @@ from physcripts.kinematics_2d import (
     relative as k2d_relative,
     vectors as k2d_vectors,
 )
+from physcripts.newtons_laws import (
+    forces as nl_forces,
+    incline as nl_incline,
+    second_law as nl_second_law,
+    spring as nl_spring,
+    tension as nl_tension,
+    third_law as nl_third_law,
+    weight as nl_weight,
+)
 from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
@@ -78,10 +87,13 @@ def parse_value(text):
     '[...]' into a list of Quantities, '(x, y)' into a tuple of Quantities
     (a vector), and anything else into a Quantity."""
     text = text.strip()
+    if text.startswith("["):
+        body = text.strip("[]").strip()
+        if not body:
+            return []
+        return [q(part.strip()) for part in body.split(",")]
     if text.startswith("("):
         return tuple(q(part.strip()) for part in text.strip("()").split(","))
-    if text.startswith("["):
-        return [q(part.strip()) for part in text.strip("[]").split(",")]
     if "±" in text or "+/-" in text or "-/+" in text:
         return Measurement(text)
     return q(text)
@@ -110,6 +122,16 @@ def fn_from_expression(expr_with_unit):
 @given(parsers.re(r"^(?P<name>[A-Za-z_][A-Za-z0-9_]*) = (?P<value>.+)$"))
 def set_variable(ctx, name, value):
     ctx.vars[name] = parse_value(value)
+
+
+@given(parsers.re(r"^the forces (?P<items>.+)$"))
+def set_forces(ctx, items):
+    """A list of force vectors, e.g. ``the forces [(30.0, 0.0) N, (0, 40) N]``
+    (a bare ``[]`` is an empty list)."""
+    ctx.vars["forces"] = [
+        tuple(q(p.strip()) for p in raw.split(","))
+        for raw in _TUPLE_RE.findall(items)
+    ]
 
 
 @given(parsers.re(r"^(?P<fname>[xyva])\(t\) = (?P<expr>.+)$"))
@@ -885,6 +907,186 @@ def compute_relative_velocity_2d(ctx):
     ctx.result = k2d_relative.difference(ctx.vars["velocity1"], ctx.vars["velocity2"])
 
 
+# ------------------------------------------------- ch. 5 Newton's laws ----
+
+@when(parsers.re(r"^the net force is computed$"))
+@catch
+def compute_net_force(ctx):
+    ctx.result = nl_forces.net_force(ctx.vars["forces"])
+
+
+@when(parsers.re(r"^the balancing force is computed$"))
+@catch
+def compute_balancing_force(ctx):
+    ctx.result = nl_forces.balancing_force(ctx.vars["forces"])
+
+
+@when(parsers.re(r"^the acceleration is computed$"))
+@catch
+def compute_acceleration_ch5(ctx):
+    ctx.result = nl_second_law.acceleration(ctx.vars["net_force"], ctx.vars["mass"])
+
+
+@when(parsers.re(r"^the force is computed with uncertainty propagation$"))
+@catch
+def compute_force_with_uncertainty(ctx):
+    ctx.result = nl_second_law.force(ctx.vars["mass"], ctx.vars["acceleration"])
+
+
+@when(parsers.re(r"^the mass is computed$"))
+@catch
+def compute_mass_ch5(ctx):
+    ctx.result = nl_second_law.mass(ctx.vars["net_force"], ctx.vars["acceleration"])
+
+
+@when(parsers.re(r"^the acceleration vector is computed$"))
+@catch
+def compute_acceleration_vector(ctx):
+    ctx.result = nl_second_law.acceleration(ctx.vars["net_force"], ctx.vars["mass"])
+
+
+@when(parsers.re(r"^the acceleration of the system is computed$"))
+@catch
+def compute_system_acceleration(ctx):
+    ctx.result = nl_second_law.system_acceleration(
+        ctx.vars["net_force"], ctx.vars["masses"]
+    )
+
+
+@when(parsers.re(r"^the weight is computed$"))
+@catch
+def compute_weight(ctx):
+    ctx.result = nl_weight.weight(ctx.vars["mass"], ctx.vars.get("g"))
+
+
+@when(parsers.re(r"^the mass from the weight is computed$"))
+@catch
+def compute_mass_from_weight(ctx):
+    ctx.result = nl_weight.mass_from_weight(ctx.vars["weight"])
+
+
+@when(parsers.re(r"^the lifting force is computed$"))
+@catch
+def compute_lifting_force(ctx):
+    ctx.result = nl_weight.lifting_force(
+        ctx.vars["weight"], ctx.vars.get("acceleration", Q_(0.0, "m/s**2"))
+    )
+
+
+@when(parsers.re(r"^the lifting acceleration is computed$"))
+@catch
+def compute_lifting_acceleration(ctx):
+    ctx.result = nl_weight.acceleration_from_lifting(
+        ctx.vars["weight"], ctx.vars["lifting_force"]
+    )
+
+
+@when(parsers.re(r"^the apparent weight is computed$"))
+@catch
+def compute_apparent_weight(ctx):
+    ctx.result = nl_weight.apparent_weight(
+        ctx.vars["mass"], ctx.vars["acceleration"]
+    )
+
+
+@when(parsers.re(r"^the weight components on the incline are computed$"))
+@catch
+def compute_weight_components(ctx):
+    ctx.result = nl_incline.weight_components(ctx.vars["mass"], ctx.vars["angle"])
+
+
+@when(parsers.re(r"^the normal force is computed$"))
+@catch
+def compute_normal_force(ctx):
+    ctx.result = nl_incline.normal_force(
+        ctx.vars["mass"], ctx.vars.get("angle", Q_(0.0, "degree"))
+    )
+
+
+@when(parsers.re(r"^the incline acceleration is computed$"))
+@catch
+def compute_incline_acceleration(ctx):
+    ctx.result = nl_incline.incline_acceleration(
+        ctx.vars["mass"],
+        ctx.vars["angle"],
+        ctx.vars.get("opposing_force", Q_(0.0, "N")),
+    )
+
+
+@when(parsers.re(r"^the ramp acceleration is computed$"))
+@catch
+def compute_ramp_acceleration(ctx):
+    ctx.result = nl_incline.ramp_acceleration(
+        ctx.vars["applied_force"],
+        ctx.vars["mass"],
+        ctx.vars["angle"],
+        ctx.vars.get("opposing_force", Q_(0.0, "N")),
+    )
+
+
+@when(parsers.re(r"^the tension is computed$"))
+@catch
+def compute_tension(ctx):
+    ctx.result = nl_tension.vertical_tension(
+        ctx.vars["mass"], ctx.vars.get("acceleration", Q_(0.0, "m/s**2"))
+    )
+
+
+@when(parsers.re(
+    r"^the cable tensions with both people and with one person are computed$"
+))
+@catch
+def compute_cable_tensions(ctx):
+    m, mp, a = (
+        ctx.vars["elevator_mass"],
+        ctx.vars["person_mass"],
+        ctx.vars["acceleration"],
+    )
+    both = nl_tension.vertical_tension(m + 2 * mp, a)
+    one = nl_tension.vertical_tension(m + mp, a)
+    ctx.result = {"both": both, "one": one, "difference": both - one}
+
+
+@when(parsers.re(r"^the spring force is computed$"))
+@catch
+def compute_spring_force(ctx):
+    ctx.result = nl_spring.spring_force(
+        ctx.vars["spring_constant"], ctx.vars["stretch"]
+    )
+
+
+@when(parsers.re(r"^the spring stretch is computed$"))
+@catch
+def compute_spring_stretch(ctx):
+    ctx.result = nl_spring.spring_stretch(
+        ctx.vars["spring_constant"], ctx.vars["spring_force"]
+    )
+
+
+@when(parsers.re(r"^the spring force between the two people is computed$"))
+@catch
+def compute_spring_force_between_people(ctx):
+    ctx.result = nl_spring.spring_force_between_ends(
+        ctx.vars["spring_constant"],
+        ctx.vars["displacement_a"],
+        ctx.vars["displacement_b"],
+    )
+
+
+@when(parsers.re(r"^the pushed-row forces are computed$"))
+@catch
+def compute_pushed_row(ctx):
+    ctx.result = nl_third_law.pushed_row(ctx.vars["applied_force"], ctx.vars["masses"])
+
+
+@when(parsers.re(r"^the net force on the front block is computed$"))
+@catch
+def compute_front_block_net_force(ctx):
+    # The front block feels only the contact force behind it, so by the
+    # second law its net force must be m_front * a — a third-law check.
+    ctx.front_net_force = ctx.vars["masses"][-1] * ctx.result["acceleration"]
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -902,7 +1104,11 @@ _RESULT_KEYS = {
     "the speed": lambda c: c.result,
     "the average acceleration": lambda c: c.result,
     "the instantaneous acceleration": lambda c: c.result,
-    "the acceleration": lambda c: c.result.a,
+    "the acceleration": lambda c: (
+        c.result["acceleration"]
+        if isinstance(c.result, dict) and "acceleration" in c.result
+        else getattr(c.result, "a", c.result)
+    ),
     "the displacement": lambda c: c.result.displacement,
     "the initial velocity": lambda c: c.result.v0,
     "the distance covered": lambda c: c.x_t - Q_(c.vars.get("x0", Q_(0, "m"))),
@@ -981,6 +1187,33 @@ _RESULT_KEYS = {
     "the circular period": lambda c: c.result["period"],
     "the angular velocity": lambda c: c.result["angular_velocity"],
     "the centripetal acceleration": lambda c: c.result["centripetal_acceleration"],
+    # -- ch. 5 --
+    "the net force on the front block": lambda c: c.front_net_force,
+    "the weight component parallel to the incline": lambda c: c.result["parallel"],
+    "the weight component perpendicular to the incline": lambda c: c.result[
+        "perpendicular"
+    ],
+    "the tension with both people": lambda c: c.result["both"],
+    "the tension with one person": lambda c: c.result["one"],
+    "the tension difference": lambda c: c.result["difference"],
+    "the first contact force": lambda c: c.result["contact_forces"][0],
+    "the second contact force": lambda c: c.result["contact_forces"][1],
+    "the acceleration of the system": lambda c: c.result,
+    "the acceleration vector": lambda c: c.result,
+    "the uncertainty on the force": lambda c: c.result.uncertainty,
+    "the balancing force": lambda c: c.result,
+    "the apparent weight": lambda c: c.result,
+    "the net force": lambda c: c.result,
+    "the spring force": lambda c: c.result,
+    "the lifting force": lambda c: c.result,
+    "the normal force": lambda c: c.result,
+    "the tension": lambda c: c.result,
+    "the stretch": lambda c: c.result,
+    "the weight": lambda c: c.result,
+    "the force": lambda c: (
+        c.result.value if isinstance(c.result, Measurement) else c.result
+    ),
+    "the mass": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(

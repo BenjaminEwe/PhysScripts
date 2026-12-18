@@ -57,3 +57,58 @@ Conceptual Kepler's-first-law question: the answer is which marked point of a dr
 ellipse the focus sits at. The data live in a figure pdftotext cannot extract, and no
 computation is requested. The scriptable Kepler content (third law, areal velocity,
 vis-viva) is covered by the ch. 13 tests.
+
+## Chapter 5 (Newton's Laws of Motion) evaluation notes
+
+### 201705 English Exam Q4 (row of boxes pulled at 30° with friction)
+The maximum number of boxes hinges on the kinematic friction coefficient and
+on splitting the angled pull into components; friction is ch. 6 material.
+Re-routable to ch. 6 once friction coefficients are supported.
+
+### 201705 English Exam Q5 (conical pendulum, tension 2.4 N)
+The tension of a mass in uniform horizontal circular motion is centripetal-
+force dynamics (OpenStax UP1 ch. 6.3), not plain Newton's second law.
+Re-routable to ch. 6 together with the other circular-dynamics problems.
+
+### 201705 English Exam Q6 (compressed spring between two masses on a table)
+Conceptual multiple-choice about how momentum and kinetic energy split
+between the two masses. Momentum is ch. 9 material; no numeric answer is
+requested. Re-routable to ch. 9 only in spirit (it is a concept question).
+
+### 202506 Exam Q8 (two stacked blocks pulled with 20 N)
+The center-of-mass acceleration part (a = F/(m1+m2); the block-on-block
+friction is internal) is covered in
+`Tests/ch05_newtons_laws/02_newtons_second_law.feature`. The static/kinetic
+friction coefficients in the question are ch. 6 material and are not needed
+for the center-of-mass answer.
+
+### 10062 Exam_training Q8 (skier at constant speed, air resistance)
+Equilibrium along the slope is ch. 5 thinking, but the question requires the
+kinetic friction coefficient and the normal force on the incline; ch. 6
+material. Re-routable to ch. 6.
+
+### 10062 Exam_training Q9 (two boxes on a rough table, hanging mass, pulley)
+Requires the kinetic friction coefficient. Re-routable to ch. 6.
+
+### Exam_training_Physics_PF_10062_2025 Q1 (electric car, F = ma with uncertainties)
+Covered: the F = ma computation with quadrature uncertainty propagation is
+`Tests/ch05_newtons_laws/02_newtons_second_law.feature` ("Force from mass and
+acceleration with uncertainties propagated").
+
+### 10060 Fysik (PG) 20251222 Q7 (Airbus A330 takeoff run)
+Covered: the F = ma step is in `Tests/ch05_newtons_laws/
+02_newtons_second_law.feature`; the combined F = ma + runway-length problem
+is already covered in `Tests/ch03_motion_along_a_straight_line/
+04_motion_with_constant_acceleration.feature`.
+
+### Not relevant for scripting (ch. 5 scan)
+* 10062 Exam_training Q5 and 10060 20251222 Q2: "which forces belong in the
+  free-body diagram" picture choices. No computation; the answer is a set of
+  labelled arrows in a figure.
+* 10060 20251222 Q16 (charged ball falling in an electric field): the
+  kinematic part (infer a from h and t) is ch. 3 and covered there; the
+  electric-field part belongs to University Physics 2, ch. 5.
+* 202506 Exam Q7 (centrifuge radius from centripetal acceleration): pure
+  circular-motion kinematics — scriptable with
+  `physcripts.kinematics_2d.circular` from the ch. 4 module (radius from
+  centripetal acceleration and angular velocity), no new ch. 5 content.
