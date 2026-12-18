@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "pytest-xdist",
     "pytest-bdd",
     "matplotlib",
 ]
@@ -28,3 +29,6 @@ include = ["physcripts*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Run tests in parallel across CPU cores (pytest-xdist). Override a single
+# run with `-n 0` if a test needs to be debugged serially.
+addopts = "-n auto"
