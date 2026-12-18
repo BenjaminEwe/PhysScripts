@@ -20,7 +20,7 @@ from physcripts import (
     Measurement,
     PhyscriptsError,
     Q_,
-    ureg,
+    q,
 )
 from physcripts.kinematics_1d import (
     average,
@@ -61,25 +61,15 @@ def catch(fn):
 
 # ---------------------------------------------------------------- parsing ---
 
-_MEAS_RE = re.compile(
-    r"^(?P<val>[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*±\s*"
-    r"(?P<unc>[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s+(?P<unit>.+)$"
-)
-
-
 def parse_value(text):
-    """Parse '10.00 ± 0.10 m' into a Measurement, '[...]' into a list of
-    Quantities, and anything else into a Quantity."""
+    """Parse '10.00 ± 0.10 m' (or '10.00 +/- 0.10 m') into a Measurement,
+    '[...]' into a list of Quantities, and anything else into a Quantity."""
     text = text.strip()
     if text.startswith("["):
-        return [ureg(part.strip()) for part in text.strip("[]").split(",")]
-    m = _MEAS_RE.match(text)
-    if m:
-        return Measurement(
-            ureg(f"{m.group('val')} {m.group('unit')}"),
-            ureg(f"{m.group('unc')} {m.group('unit')}"),
-        )
-    return ureg(text)
+        return [q(part.strip()) for part in text.strip("[]").split(",")]
+    if "±" in text or "+/-" in text or "-/+" in text:
+        return Measurement(text)
+    return q(text)
 
 
 _TUPLE_RE = re.compile(r"\(([^)]*)\)")
@@ -91,13 +81,13 @@ def parse_tuples(text, n):
         parts = [p.strip() for p in raw.split(",")]
         if len(parts) != n:
             raise ValueError(f"expected {n} entries per tuple, got {raw!r}")
-        items.append(tuple(ureg(p) for p in parts))
+        items.append(tuple(q(p) for p in parts))
     return items
 
 
 def fn_from_expression(expr_with_unit):
-    """Deprecated shim: see physcripts.kinematics_1d.instantaneous.fn_from_expression."""
-    return instantaneous.fn_from_expression(expr_with_unit)
+    """Deprecated shim: see physcripts.kinematics_1d.instantaneous.from_expression."""
+    return instantaneous.from_expression(expr_with_unit)
 
 
 # ------------------------------------------------------------------ Given ---
@@ -131,16 +121,16 @@ def set_velocity_samples(ctx, items):
 def compute_displacement(ctx):
     legs = ctx.vars["displacement_legs"]
     ctx.result = {
-        "disp": displacement.total_displacement(legs),
-        "mag": displacement.displacement_magnitude(legs),
-        "dist": displacement.distance_traveled(legs),
+        "disp": displacement.total(legs),
+        "mag": displacement.magnitude(legs),
+        "dist": displacement.distance(legs),
     }
 
 
 @when(parsers.re(r"^the average velocity over the interval is computed$"))
 @catch
 def compute_average_velocity(ctx):
-    v = average.average_velocity(
+    v = average.velocity(
         ctx.vars["x1"], ctx.vars["x2"], ctx.vars["t1"], ctx.vars["t2"]
     )
     speed = abs(ctx.vars["x2"] - ctx.vars["x1"]) / (ctx.vars["t2"] - ctx.vars["t1"])
@@ -170,7 +160,7 @@ def compute_average_velocity_constant(ctx):
 @catch
 def compute_average_velocity_function(ctx, t1, t2):
     f = ctx.vars["x_fn"]
-    t1_q, t2_q = ureg(t1), ureg(t2)
+    t1_q, t2_q = q(t1), q(t2)
     ctx.result = (f(t2_q) - f(t1_q)) / (t2_q - t1_q)
 
 
@@ -183,7 +173,7 @@ def compute_speed(ctx):
 @when(parsers.re(r"^the instantaneous velocity at t = (?P<t>.+) is computed$"))
 @catch
 def compute_instantaneous_velocity(ctx, t):
-    ctx.result = instantaneous.instantaneous_velocity(ctx.vars["x_fn"], ureg(t))
+    ctx.result = instantaneous.velocity(ctx.vars["x_fn"], q(t))
 
 
 @when(parsers.re(r"^the average acceleration over the interval is computed$"))
@@ -200,7 +190,7 @@ def compute_average_acceleration(ctx):
 @when(parsers.re(r"^the instantaneous acceleration at t = (?P<t>.+) is computed$"))
 @catch
 def compute_instantaneous_acceleration(ctx, t):
-    ctx.result = instantaneous.instantaneous_acceleration(ctx.vars["v_fn"], ureg(t))
+    ctx.result = instantaneous.acceleration(ctx.vars["v_fn"], q(t))
 
 
 def _suvat_kwargs(ctx):
@@ -242,15 +232,15 @@ def compute_newton(ctx):
 @when(parsers.re(r"^the motion is integrated and evaluated at t = (?P<t>.+)$"))
 @catch
 def integrate_motion(ctx, t):
-    t_q = ureg(t)
+    t_q = q(t)
     if "segments" in ctx.vars:
-        motion = integration.motion_from_acceleration_segments(
+        motion = integration.from_acceleration(
             ctx.vars["segments"],
-            ctx.vars.get("v0"),
-            ctx.vars.get("x0", Q_(0, "m")),
+            v0=ctx.vars.get("v0"),
+            x0=ctx.vars.get("x0", Q_(0, "m")),
         )
     elif "a" in ctx.vars:
-        motion = integration.motion_from_constant_acceleration(
+        motion = integration.from_acceleration(
             ctx.vars["a"], ctx.vars.get("v0"), ctx.vars.get("x0", Q_(0, "m"))
         )
     else:
@@ -264,12 +254,12 @@ def integrate_motion(ctx, t):
 ))
 @catch
 def integrate_velocity_samples(ctx, t):
-    pos = integration.position_from_velocity_samples(
+    pos = integration.from_samples(
         ctx.vars["sample_times"],
         ctx.vars["sample_values"],
         ctx.vars.get("x0", Q_(0, "m")),
     )
-    ctx.x_t = pos(ureg(t))
+    ctx.x_t = pos(q(t))
     ctx.disp_interval = ctx.x_t - Q_(ctx.vars.get("x0", Q_(0, "m")))
 
 
@@ -278,10 +268,12 @@ def integrate_velocity_samples(ctx, t):
 ))
 @catch
 def integrate_acceleration_segments_backwards(ctx, t):
-    v_callable = integration.velocity_from_acceleration_segments(
-        ctx.vars["segments"], ctx.vars["t_ref"], ctx.vars["v_ref"]
+    motion = integration.from_acceleration(
+        ctx.vars["segments"],
+        t_ref=ctx.vars["t_ref"],
+        v_ref=ctx.vars["v_ref"],
     )
-    ctx.v_t = v_callable(ureg(t))
+    ctx.v_t = motion.velocity_at(q(t))
 
 
 @when(parsers.re(r"^the time to reach the ground is computed$"))
@@ -305,7 +297,7 @@ def compute_time_to_height(ctx):
 @when(parsers.re(r"^the meeting point of the two balls is computed$"))
 @catch
 def compute_meeting(ctx):
-    ctx.result = freefall.meeting_height(
+    ctx.result = freefall.meeting(
         ctx.vars["v0"], ctx.vars["y_drop"], ctx.vars.get("g", freefall.DEFAULT_G)
     )
 
@@ -327,7 +319,7 @@ def compute_local_g(ctx):
 @when(parsers.re(r"^the boat's speed relative to the water is computed$"))
 @catch
 def compute_boat(ctx):
-    ctx.result = relative.boat_speed_relative(
+    ctx.result = relative.boat(
         ctx.vars["v_current"], ctx.vars["t_downstream"], ctx.vars["t_upstream"]
     )
 
@@ -381,19 +373,19 @@ def _assert_close(got, want, approx):
 
 @then(_GENERIC_THEN)
 def check_value(ctx, what, approx, val):
-    _assert_close(_RESULT_KEYS[what](ctx), ureg(val), bool(approx))
+    _assert_close(_RESULT_KEYS[what](ctx), q(val), bool(approx))
 
 
 @then(parsers.re(r"^the instantaneous velocity at t = (?P<t>.+) is (?P<val>.+)$"))
 def check_instantaneous_velocity(ctx, t, val):
-    got = instantaneous.instantaneous_velocity(ctx.vars["x_fn"], ureg(t))
-    _assert_close(got, ureg(val), approx=False)
+    got = instantaneous.velocity(ctx.vars["x_fn"], q(t))
+    _assert_close(got, q(val), approx=False)
 
 
 @then(parsers.re(r"^the average velocity is not (?P<val>.+)$"))
 def check_not_value(ctx, val):
     got = Q_(getattr(ctx.result, "value", ctx.result))
-    assert abs(got.to(ureg(val).units) - ureg(val)).magnitude > 1e-6
+    assert abs(got.to(q(val).units) - q(val)).magnitude > 1e-6
 
 
 @then(parsers.re(r"^the average velocity equals the mean of v0 and v$"))
@@ -428,7 +420,7 @@ def check_solution_times(ctx, items):
         times = sorted(s.t for s in ctx.solutions)
     else:
         times = sorted(ctx.result)
-    expected = sorted(ureg(p.strip()) for p in items.strip("[]").split(","))
+    expected = sorted(q(p.strip()) for p in items.strip("[]").split(","))
     for got, want in zip(times, expected):
         _assert_close(got, want, approx=True)
     assert len(times) == len(expected)
