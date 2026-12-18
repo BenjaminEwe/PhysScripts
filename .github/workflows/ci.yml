@@ -120,9 +120,11 @@ jobs:
           cache: pip
 
       - name: Install package and build/test dependencies
+        # Use the same dependency set as the `test` job (the `[dev]` extra,
+        # which includes pytest-bdd and matplotlib), plus `build`.
         run: |
           python -m pip install --upgrade pip
-          pip install -e . build pytest pytest-xdist
+          pip install -e ".[dev]" build
 
       # The tests above ran on the pull request's head commit, but this job
       # checks out the merge commit, so run the tests once more here.
