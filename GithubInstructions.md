@@ -14,4 +14,9 @@ itself as soon as the required checks pass: `gh pr merge --auto --merge`.
 This needs the repo setting *Settings → General → Pull Requests →
 "Allow auto-merge"* to be on.
 
+Agents: push branches and open pull requests proactively — do not ask first.
+If the user asks to commit something and other good, finished work is sitting
+uncommitted, commit that too. Only check before something potentially
+destructive to main history (force-push, history rewrite, deleting branches).
+
 When adding a new documentation page, remember to add it to the `nav` list in `zensical.toml`, or the strict build will fail on PRs that touch docs. The published site is deployed from Actions (Pages source: GitHub Actions), so never commit the generated `site/` directory — it is gitignored.
