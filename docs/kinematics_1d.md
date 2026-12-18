@@ -16,7 +16,7 @@ numbers are also accepted everywhere. Ambiguous compact units (`"2ms"`,
 from physcripts.kinematics_1d import average, displacement, freefall, instantaneous, integration, relative, suvat
 ```
 
-## Available Commands
+## Position and Displacement
 
 ### displacement.total
 
@@ -37,8 +37,17 @@ displacement.distance(["2.0 m", "-4.0 m"])
 # <Quantity(6.0, 'meter')>
 ```
 
-`displacement.magnitude(legs)` returns the magnitude of the total
-displacement (2.0 m above).
+### displacement.magnitude
+
+Magnitude (absolute value) of the total displacement: how far the body ended
+up from its start, ignoring direction.
+
+```python
+displacement.magnitude(["2.0 m", "-4.0 m"])
+# <Quantity(2.0, 'meter')>
+```
+
+## Average Velocity and Speed
 
 ### average.velocity
 
@@ -59,23 +68,46 @@ average.velocity("30 m", "10m", "2 s", "7s")
 
 Distance traveled divided by elapsed time. Always positive.
 
+```python
+average.speed("6.0 m", "2 s")
+# <Quantity(3.0, 'meter / second')>
+```
+
+## Relative Motion
+
 ### relative.boat
 
 Speed of a boat relative to the water, given the current speed and the times
-needed to cover the same distance downstream and upstream:
+needed to cover the same distance downstream and upstream. With $L$ the
+distance, $v_0$ the current speed, $v$ the boat's speed relative to the water
+and $t_{\text{down}}$, $t_{\text{up}}$ the two times:
 
-    L/(v + v0) = t_down,   L/(v − v0) = t_up   ⟹   v = v0 (t_down + t_up)/(t_up − t_down)
+$$
+\frac{L}{v + v_0} = t_{\text{down}}, \qquad
+\frac{L}{v - v_0} = t_{\text{up}}
+\;\Longrightarrow\;
+v = v_0\,\frac{t_{\text{down}} + t_{\text{up}}}{t_{\text{up}} - t_{\text{down}}}
+$$
 
 ```python
 relative.boat("2 m/s", "3 s", "6 s")
 # <Quantity(6.0, 'meter / second')>   # = 3 × current when t_up = 2 t_down
 ```
 
+## Instantaneous Quantities
+
+Derivatives are computed numerically on unit-aware callables — a function
+that takes a time Quantity and returns a position/velocity Quantity. Build
+one with `instantaneous.from_expression` or write your own.
+
+!!! note
+    Derivatives are checked with two step sizes; if the estimates disagree the
+    functions raise `NonDifferentiableError` instead of returning a wrong value.
+
 ### instantaneous.velocity
 
 Instantaneous velocity as dx/dt at a time, evaluated on a unit-aware callable
-`x(t)` — build one from an expression with `instantaneous.from_expression`, or
-write your own function taking a time and returning a position.
+`x(t)`.
 
 ```python
 x = instantaneous.from_expression("5.0*t^2 m")
@@ -85,23 +117,52 @@ instantaneous.velocity(x, "2 s")
 
 ### instantaneous.speed
 
-The magnitude of a velocity: `speed("-12 m/s")` → `12.0 m/s`. The sign of a
-velocity result gives the direction of motion.
+The magnitude of a velocity: the sign of a velocity result gives the direction
+of motion, the speed does not.
+
+```python
+instantaneous.speed("-12 m/s")
+# <Quantity(12.0, 'meter / second')>
+```
 
 ### instantaneous.acceleration
 
 Instantaneous acceleration as dv/dt at a time, on a unit-aware callable `v(t)`.
+
+```python
+v = instantaneous.from_expression("3.0*t^2 m/s")
+instantaneous.acceleration(v, "2 s")
+# <Quantity(12.0, 'meter / second^2')>
+```
 
 ### instantaneous.derivative
 
 The general engine behind `velocity` and `acceleration`: the unit-aware
 derivative `df/dt` of any callable `f(t)` whose output is a Quantity, with the
 units of `f`'s output divided by seconds. Use it directly for anything that is
-neither a position nor a velocity.
+neither a position nor a velocity — here, the power delivered by a motor whose
+energy output grows with time:
 
-!!! note
-    Derivatives are checked with two step sizes; if the estimates disagree the
-    function raises `NonDifferentiableError` instead of returning a wrong value.
+```python
+E = instantaneous.from_expression("2.0*t^3 J")
+instantaneous.derivative(E, "2 s")
+# <Quantity(24.0, 'joule / second')>
+```
+
+### instantaneous.from_expression
+
+Turns a string like `"5.0*t^2 m"` into the unit-aware callable `f(t)` the
+functions above take: the expression is parsed with sympy (`^` is accepted
+for powers), the trailing token is the unit of the function's output, and
+`t` is in seconds. Write your own Python function instead if you prefer.
+
+```python
+x = instantaneous.from_expression("5.0*t^2 m")
+x("2 s")
+# <Quantity(20.0, 'meter')>
+```
+
+## Motion with Constant Acceleration (SUVAT)
 
 ### suvat.solve
 
@@ -129,6 +190,11 @@ sols = suvat.solve(v0="10.0 m/s", a="-9.81 m/s^2", x="3.0 m")
       (e.g. `x0=0, v0=0, a=2, t=3` together with `x=10`).
     - Too little input raises `InsufficientDataError`, listing what is missing.
 
+## Free Fall
+
+All functions take an optional `g` (default 9.81 m/s²) and, where relevant,
+a `start_height` (default 0 m). Initial velocity `v0` is positive upward.
+
 ### freefall.time_to_ground
 
 Time when a body launched from `start_height` with initial velocity `v0`
@@ -146,6 +212,13 @@ freefall.time_to_ground("1.6m", "4.2m/s", "9.82m/s^2", all_roots=True)
 
 Times at which a vertical throw reaches a given height. Raises
 `UnreachableError` if the trajectory never gets there.
+
+```python
+freefall.time_to_height("20 m/s", "15 m")
+# <Quantity(0.991, 'second')>
+freefall.time_to_height("20 m/s", "15 m", all_roots=True)
+# [<Quantity(0.991, 'second')>, <Quantity(3.087, 'second')>]
+```
 
 ### freefall.apex
 
@@ -174,6 +247,8 @@ Local gravitational acceleration from a drop test from rest: `g = 2h/t²`.
 freefall.local_g("1.80 m", "0.87 s")
 # <Quantity(4.756, 'meter / second^2')>
 ```
+
+## Motion from Acceleration and Graphs
 
 ### integration.from_acceleration
 
@@ -213,6 +288,8 @@ pos = integration.from_samples(
 )
 pos("10 s")   # <Quantity(38.0, 'meter')>
 ```
+
+## Uncertainty Propagation
 
 ### Measurement
 
