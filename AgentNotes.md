@@ -1,0 +1,13 @@
+# AgentNotes
+
+Notes for future agent runs: limitations, workarounds, and useful environment facts. Add to this freely.
+
+## Environment facts (updated 2026-12-18)
+
+* Remote: https://github.com/BenjaminEwe/PhysScripts — remote `origin` is configured and the PAT (in `.secrets/github-pat.txt`, gitignored) is also in git's credential store, so plain `git push`/`git pull` over HTTPS works.
+* The remote repo uses the **SHA-256 object format**. The local clone was initialized with `--object-format=sha256`. If you ever re-clone, use `git clone --object-format=sha256 https://github.com/BenjaminEwe/PhysScripts.git`, otherwise fetch fails with "mismatched algorithms".
+* `gh` (2.46.0), `curl`, `jq` are installed. `gh` can be used for PR/issue handling; authenticate with `GH_TOKEN=$(cat .secrets/github-pat.txt)` or `gh auth login` if needed.
+* Git identity is set locally (user `BenjaminEwe`, noreply email).
+* **Commit signing:** commits and tags in this clone are signed with the SSH key at `~/.ssh/physscripts_signing` (repo-local config: `gpg.format=ssh`, `user.signingkey`, `commit.gpgsign=true`). The public key is registered as a *Signing Key* on the GitHub account. If the key file is ever deleted, signatures break — regenerate it and re-add to GitHub. Local `git log --show-signature` needs an `allowedSignersFile` to verify; verification on GitHub works regardless.
+* **Python environment (working since 2026-12-18):** `python3-venv`, `python3-pip` and `python3-dev` are installed (the earlier sudo gap is resolved). The project venv is at `.venv` (gitignored) with the package editable-installed (`pip install -e .`). Run tests with `.venv/bin/python -m pytest`. Installed: pint, sympy, numpy, pytest, pytest-bdd, matplotlib, zensical.
+* `pdftotext` (poppler-utils) works, but fails with GLIBCXX errors when run from the Vibe app shell; prefix with `env -u LD_LIBRARY_PATH` (e.g. `env -u LD_LIBRARY_PATH pdftotext in.pdf out.txt`). Exam PDFs are mostly vector figures: pdftotext recovers question text but not figures.
