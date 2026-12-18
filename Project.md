@@ -17,10 +17,10 @@ We will be using test-driven development. For the relevant problems (see `InputP
 **Implementation** (continues in the same run)
 
 4. Implement the functionality the tests describe. See `Implementation.md` for general implementation rules.
-5. Check all tests succeed.
+5. Check all tests succeed. CI runs pytest automatically on every pull request (see `.github/workflows/tests.yml`), but still run `.venv/bin/python -m pytest` locally before pushing.
 6. Write Zensical documentation for the functionality. See `ZensicalGuidelines.md`.
 7. Evaluate if these are the final scripts needed for a chapter. If so, move that chapter from To Do into Done in `InputProblems/Curriculum.md`.
-8. Commit everything (tests, implementation, docs) on a branch and submit a single pull request.
+8. Commit everything (tests, implementation, docs) on a branch and submit a single pull request. CI must be green on the PR: pytest on all supported Python versions, plus a strict Zensical build check whenever `docs/` or `zensical.toml` changes.
 
 # Programming Generally
 
