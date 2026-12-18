@@ -10,6 +10,8 @@ Documentation for each chapter is added as its features are implemented:
 
 - [Kinematics in one dimension](kinematics_1d.md) — position, displacement,
   velocity, acceleration, free fall, and the SUVAT equations.
+- [Applications of Newton's Laws](newton_applications.md) — connected systems,
+  friction, centripetal force, drag, and terminal speed.
 
 ## Input Formats
 

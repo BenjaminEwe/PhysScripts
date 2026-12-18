@@ -49,6 +49,12 @@ from physcripts.newtons_laws import (
     third_law as nl_third_law,
     weight as nl_weight,
 )
+from physcripts.newton_applications import (
+    connected as na_connected,
+    centripetal as na_centripetal,
+    drag as na_drag,
+    friction as na_friction,
+)
 from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
@@ -1087,6 +1093,217 @@ def compute_front_block_net_force(ctx):
     ctx.front_net_force = ctx.vars["masses"][-1] * ctx.result["acceleration"]
 
 
+# ------------------------------------- ch. 6 Newton's law applications ----
+
+def _na_motion_kwargs(ctx):
+    return {
+        key: ctx.vars[key]
+        for key in ("speed", "angular_velocity", "period", "frequency", "rotational_speed")
+        if key in ctx.vars
+    }
+
+
+@when(parsers.re(r"^the suspended wire tensions are computed$"))
+@catch
+def compute_suspended_wire_tensions(ctx):
+    ctx.result = na_connected.suspended_tensions(
+        ctx.vars["mass"],
+        ctx.vars["left_angle"],
+        ctx.vars["right_angle"],
+        ctx.vars.get("g"),
+    )
+
+
+@when(parsers.re(r"^the attached-block motion is computed$"))
+@catch
+def compute_attached_block_motion(ctx):
+    ctx.result = na_connected.attached_blocks(
+        ctx.vars["surface_mass"], ctx.vars["hanging_mass"], ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the Atwood machine is solved$"))
+@catch
+def compute_atwood_machine(ctx):
+    ctx.result = na_connected.atwood_machine(
+        ctx.vars["mass1"], ctx.vars["mass2"], ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the kinetic friction force is computed$"))
+@catch
+def compute_kinetic_friction(ctx):
+    ctx.result = na_friction.kinetic_force(
+        ctx.vars["normal_force"], ctx.vars["coefficient"]
+    )
+
+
+@when(parsers.re(r"^the maximum static friction is computed$"))
+@catch
+def compute_maximum_static_friction(ctx):
+    ctx.result = na_friction.static_maximum(
+        ctx.vars["normal_force"], ctx.vars["coefficient"]
+    )
+
+
+@when(parsers.re(r"^the static friction force is computed$"))
+@catch
+def compute_static_friction(ctx):
+    ctx.result = na_friction.static_force(
+        ctx.vars["required_force"],
+        ctx.vars["normal_force"],
+        ctx.vars["coefficient"],
+    )
+
+
+@when(parsers.re(r"^the friction response is computed$"))
+@catch
+def compute_friction_response(ctx):
+    ctx.result = na_friction.friction_response(
+        ctx.vars["required_force"],
+        ctx.vars["normal_force"],
+        ctx.vars["static_coefficient"],
+        ctx.vars["kinetic_coefficient"],
+    )
+
+
+@when(parsers.re(r"^the incline acceleration with friction is computed$"))
+@catch
+def compute_friction_incline_acceleration(ctx):
+    ctx.result = na_friction.incline_acceleration(
+        ctx.vars["mass"],
+        ctx.vars["angle"],
+        ctx.vars["coefficient"],
+        ctx.vars.get("g"),
+    )
+
+
+@when(parsers.re(r"^the centripetal force is computed$"))
+@catch
+def compute_centripetal_force(ctx):
+    ctx.result = na_centripetal.force(
+        mass=ctx.vars["mass"],
+        radius=ctx.vars["radius"],
+        **_na_motion_kwargs(ctx),
+    )
+
+
+@when(parsers.re(r"^the circular radius from force is computed$"))
+@catch
+def compute_circular_radius_from_force(ctx):
+    ctx.result = na_centripetal.radius_from_force(
+        force=ctx.vars["force"],
+        mass=ctx.vars["mass"],
+        **_na_motion_kwargs(ctx),
+    )
+
+
+@when(parsers.re(r"^the minimum static coefficient for the curve is computed$"))
+@catch
+def compute_curve_coefficient(ctx):
+    ctx.result = na_centripetal.unbanked_curve_coefficient(
+        mass=ctx.vars["mass"],
+        radius=ctx.vars["radius"],
+        speed=ctx.vars["speed"],
+        g=ctx.vars.get("g"),
+    )
+
+
+@when(parsers.re(r"^the banked curve angle is computed$"))
+@catch
+def compute_banked_curve_angle(ctx):
+    ctx.result = na_centripetal.banked_angle(
+        radius=ctx.vars["radius"], speed=ctx.vars["speed"], g=ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the linear drag force is computed$"))
+@catch
+def compute_linear_drag(ctx):
+    ctx.result = na_drag.linear_force(ctx.vars["speed"], ctx.vars["drag_coefficient"])
+
+
+@when(parsers.re(r"^the quadratic drag force is computed$"))
+@catch
+def compute_quadratic_drag(ctx):
+    ctx.result = na_drag.quadratic_force(
+        ctx.vars["speed"],
+        ctx.vars["air_density"],
+        ctx.vars["drag_coefficient"],
+        ctx.vars["area"],
+    )
+
+
+@when(parsers.re(r"^the Stokes drag force is computed$"))
+@catch
+def compute_stokes_drag(ctx):
+    ctx.result = na_drag.stokes_force(
+        ctx.vars["speed"], ctx.vars["radius"], ctx.vars["viscosity"]
+    )
+
+
+@when(parsers.re(r"^the linear terminal speed is computed$"))
+@catch
+def compute_linear_terminal_speed(ctx):
+    ctx.result = na_drag.terminal_speed_linear(
+        ctx.vars["mass"], ctx.vars["drag_coefficient"], ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the quadratic terminal speed is computed$"))
+@catch
+def compute_quadratic_terminal_speed(ctx):
+    ctx.result = na_drag.terminal_speed_quadratic(
+        ctx.vars["mass"],
+        ctx.vars["air_density"],
+        ctx.vars["drag_coefficient"],
+        ctx.vars["area"],
+        ctx.vars.get("g"),
+    )
+
+
+@when(parsers.re(r"^the Stokes terminal speed is computed$"))
+@catch
+def compute_stokes_terminal_speed(ctx):
+    ctx.result = na_drag.terminal_speed_stokes(
+        ctx.vars["mass"], ctx.vars["radius"], ctx.vars["viscosity"], ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the linear decay velocity is computed$"))
+@catch
+def compute_linear_decay_velocity(ctx):
+    ctx.result = na_drag.linear_decay_velocity(
+        ctx.vars["initial_speed"],
+        ctx.vars["drag_coefficient"],
+        ctx.vars["mass"],
+        ctx.vars["t"],
+    )
+
+
+@when(parsers.re(r"^the linear decay position is computed$"))
+@catch
+def compute_linear_decay_position(ctx):
+    ctx.result = na_drag.linear_decay_position(
+        ctx.vars["initial_speed"],
+        ctx.vars["drag_coefficient"],
+        ctx.vars["mass"],
+        ctx.vars["t"],
+    )
+
+
+@when(parsers.re(r"^the linear fall velocity is computed$"))
+@catch
+def compute_linear_fall_velocity(ctx):
+    ctx.result = na_drag.linear_fall_velocity(
+        mass=ctx.vars["mass"],
+        drag_coefficient=ctx.vars["drag_coefficient"],
+        t=ctx.vars["t"],
+        initial_speed=ctx.vars.get("initial_speed", "0 m/s"),
+        g=ctx.vars.get("g"),
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -1214,6 +1431,31 @@ _RESULT_KEYS = {
         c.result.value if isinstance(c.result, Measurement) else c.result
     ),
     "the mass": lambda c: c.result,
+    # -- ch. 6 --
+    "the left wire tension": lambda c: c.result["left"],
+    "the right wire tension": lambda c: c.result["right"],
+    "the attached-block acceleration": lambda c: c.result["acceleration"],
+    "the attached-block tension": lambda c: c.result["tension"],
+    "the Atwood acceleration": lambda c: c.result["acceleration"],
+    "the Atwood tension": lambda c: c.result["tension"],
+    "the kinetic friction force": lambda c: c.result,
+    "the maximum static friction": lambda c: c.result,
+    "the static friction force": lambda c: c.result,
+    "the friction force": lambda c: c.result["friction_force"],
+    "the incline acceleration with friction": lambda c: c.result,
+    "the centripetal force": lambda c: c.result,
+    "the circular radius from force": lambda c: c.result,
+    "the minimum static coefficient for the curve": lambda c: c.result,
+    "the banked curve angle": lambda c: c.result,
+    "the linear drag force": lambda c: c.result,
+    "the quadratic drag force": lambda c: c.result,
+    "the Stokes drag force": lambda c: c.result,
+    "the linear terminal speed": lambda c: c.result,
+    "the quadratic terminal speed": lambda c: c.result,
+    "the Stokes terminal speed": lambda c: c.result,
+    "the linear decay velocity": lambda c: c.result,
+    "the linear decay position": lambda c: c.result,
+    "the linear fall velocity": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -1361,3 +1603,13 @@ def check_error(ctx, why):
         f"expected an error{' ' + why.strip() if why else ''}, "
         f"but the computation succeeded with {ctx.result!r}"
     )
+
+
+@then(parsers.re(r"^the friction regime is (?P<regime>static|kinetic)$"))
+def check_friction_regime(ctx, regime):
+    assert ctx.result["regime"] == regime
+
+
+@then(parsers.re(r"^the surfaces (?P<slip>slip|do not slip)$"))
+def check_friction_slipping(ctx, slip):
+    assert ctx.result["slips"] is (slip == "slip")

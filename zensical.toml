@@ -17,6 +17,7 @@ nav = [
   { "Kinematics (1D)" = "kinematics_1d.md" },
   { "Kinematics (2D and 3D)" = "kinematics_2d.md" },
   { "Newton's Laws" = "newtons_laws.md" },
+  { "Newton Applications" = "newton_applications.md" },
   { "Gravitation" = "gravitation.md" },
   { "Oscillations" = "oscillations.md" },
 ]
