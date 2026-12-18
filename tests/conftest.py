@@ -32,6 +32,14 @@ from physcripts.kinematics_1d import (
     relative,
     suvat,
 )
+from physcripts.kinematics_2d import (
+    acceleration as k2d_acceleration,
+    circular as k2d_circular,
+    displacement as k2d_displacement,
+    projectile as k2d_projectile,
+    relative as k2d_relative,
+    vectors as k2d_vectors,
+)
 from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
@@ -67,8 +75,11 @@ def catch(fn):
 
 def parse_value(text):
     """Parse '10.00 ± 0.10 m' (or '10.00 +/- 0.10 m') into a Measurement,
-    '[...]' into a list of Quantities, and anything else into a Quantity."""
+    '[...]' into a list of Quantities, '(x, y)' into a tuple of Quantities
+    (a vector), and anything else into a Quantity."""
     text = text.strip()
+    if text.startswith("("):
+        return tuple(q(part.strip()) for part in text.strip("()").split(","))
     if text.startswith("["):
         return [q(part.strip()) for part in text.strip("[]").split(",")]
     if "±" in text or "+/-" in text or "-/+" in text:
@@ -101,8 +112,13 @@ def set_variable(ctx, name, value):
     ctx.vars[name] = parse_value(value)
 
 
-@given(parsers.re(r"^(?P<fname>[xva])\(t\) = (?P<expr>.+)$"))
+@given(parsers.re(r"^(?P<fname>[xyva])\(t\) = (?P<expr>.+)$"))
 def set_function(ctx, fname, expr):
+    ctx.vars[f"{fname}_fn"] = fn_from_expression(expr)
+
+
+@given(parsers.re(r"^(?P<fname>v[xyz])\(t\) = (?P<expr>.+)$"))
+def set_velocity_component_function(ctx, fname, expr):
     ctx.vars[f"{fname}_fn"] = fn_from_expression(expr)
 
 
@@ -690,6 +706,185 @@ def compute_amplitude_at_resonance(ctx):
     )
 
 
+# ------------------------------------------------- ch. 4 kinematics 2D/3D ---
+
+@when(parsers.re(r"^the displacement vector between the positions is computed$"))
+@catch
+def compute_displacement_vector(ctx):
+    ctx.result = k2d_displacement.displacement(ctx.vars["r1"], ctx.vars["r2"])
+
+
+@when(parsers.re(r"^the average velocity vector is computed$"))
+@catch
+def compute_average_velocity_vector(ctx):
+    ctx.result = k2d_displacement.average_velocity(
+        ctx.vars["r1"], ctx.vars["r2"], ctx.vars["t1"], ctx.vars["t2"]
+    )
+
+
+@when(parsers.re(r"^the instantaneous velocity vector at t = (?P<t>.+) is computed$"))
+@catch
+def compute_instantaneous_velocity_vector(ctx, t):
+    t_q = q(t)
+    comps = [instantaneous.velocity(ctx.vars[f"{c}_fn"], t_q) for c in ("x", "y")]
+    if "z_fn" in ctx.vars:
+        comps.append(instantaneous.velocity(ctx.vars["z_fn"], t_q))
+    ctx.result = tuple(comps)
+
+
+@when(parsers.re(r"^the average acceleration vector is computed$"))
+@catch
+def compute_average_acceleration_vector(ctx):
+    ctx.result = k2d_acceleration.average_acceleration(
+        ctx.vars["v1"], ctx.vars["v2"], ctx.vars["t1"], ctx.vars["t2"]
+    )
+
+
+@when(parsers.re(r"^the instantaneous acceleration vector at t = (?P<t>.+) is computed$"))
+@catch
+def compute_instantaneous_acceleration_vector(ctx, t):
+    t_q = q(t)
+    comps = [instantaneous.acceleration(ctx.vars[f"v{c}_fn"], t_q) for c in ("x", "y")]
+    if "vz_fn" in ctx.vars:
+        comps.append(instantaneous.acceleration(ctx.vars["vz_fn"], t_q))
+    ctx.result = tuple(comps)
+
+
+@when(parsers.re(r"^the acceleration is decomposed into tangential and radial components$"))
+@catch
+def decompose_acceleration(ctx):
+    ctx.result = k2d_acceleration.decompose(
+        ctx.vars["velocity"], ctx.vars["acceleration"]
+    )
+
+
+@when(parsers.re(r"^the projectile motion is solved$"))
+@catch
+def solve_projectile(ctx):
+    height = ctx.vars.get("launch_height", Q_(0, "m"))
+    g = ctx.vars.get("g", k2d_projectile.DEFAULT_G)
+    ctx.result = {
+        "time_of_flight": k2d_projectile.time_of_flight(
+            ctx.vars["launch_speed"], ctx.vars["launch_angle"], g, height
+        ),
+        "max_height": k2d_projectile.max_height(
+            ctx.vars["launch_speed"], ctx.vars["launch_angle"], g, height
+        ),
+        "range": k2d_projectile.range(
+            ctx.vars["launch_speed"], ctx.vars["launch_angle"], g, height
+        ),
+    }
+
+
+@when(parsers.re(r"^the projectile state at t = (?P<t>.+) is computed$"))
+@catch
+def compute_projectile_state(ctx, t):
+    ctx.result = k2d_projectile.state(
+        q(t),
+        ctx.vars["launch_speed"],
+        ctx.vars["launch_angle"],
+        ctx.vars.get("g", k2d_projectile.DEFAULT_G),
+        ctx.vars.get("launch_height", Q_(0, "m")),
+    )
+
+
+@when(parsers.re(r"^the trajectory height at x = (?P<x>.+) is computed$"))
+@catch
+def compute_trajectory_height(ctx, x):
+    ctx.result = k2d_projectile.trajectory(
+        q(x),
+        ctx.vars["launch_speed"],
+        ctx.vars["launch_angle"],
+        ctx.vars.get("g", k2d_projectile.DEFAULT_G),
+        ctx.vars.get("launch_height", Q_(0, "m")),
+    )
+
+
+@when(parsers.re(r"^the launch angles for the target range are computed$"))
+@catch
+def compute_launch_angles(ctx):
+    ctx.result = k2d_projectile.angles_for_range(
+        ctx.vars["target_range"],
+        ctx.vars["launch_speed"],
+        ctx.vars.get("g", k2d_projectile.DEFAULT_G),
+    )
+
+
+@when(parsers.re(r"^the circular motion is solved$"))
+@catch
+def solve_circular_motion(ctx):
+    vars = ctx.vars
+    omega = None
+    if "period" in vars:
+        omega = k2d_circular.angular_velocity(period=vars["period"])
+    elif "rotational_speed" in vars:
+        omega = k2d_circular.angular_velocity(rotational_speed=vars["rotational_speed"])
+    elif "frequency" in vars:
+        omega = k2d_circular.angular_velocity(frequency=vars["frequency"])
+    elif "angular_velocity" in vars:
+        omega = q(vars["angular_velocity"])
+
+    speed = vars.get("speed")
+    if speed is None and omega is not None and "radius" in vars:
+        speed = k2d_circular.speed(vars["radius"], angular_velocity=omega)
+
+    a_c = vars.get("centripetal_acceleration")
+    if a_c is None and speed is not None and "radius" in vars:
+        a_c = k2d_circular.centripetal_acceleration(vars["radius"], speed=speed)
+
+    radius = vars.get("radius")
+    if radius is None and a_c is not None:
+        if omega is not None:
+            radius = k2d_circular.radius(a_c, angular_velocity=omega)
+        elif speed is not None:
+            radius = k2d_circular.radius(a_c, speed=speed)
+
+    if speed is None and omega is None and a_c is None:
+        raise InsufficientDataError(
+            "the circular motion needs a speed or an angular velocity "
+            "(directly or via period, frequency or rotational_speed)"
+        )
+
+    result = {"radius": radius, "speed": speed, "centripetal_acceleration": a_c}
+    result["angular_velocity"] = omega if omega is not None else (
+        speed / radius if speed is not None and radius is not None else None
+    )
+    result["period"] = (
+        k2d_circular.period(radius, speed)
+        if radius is not None and speed is not None
+        else (k2d_circular.TWO_PI / omega if omega is not None else None)
+    )
+    ctx.result = result
+
+
+@when(parsers.re(r"^the crossing with a straight-across heading is computed$"))
+@catch
+def compute_crossing_straight_heading(ctx):
+    ctx.result = k2d_relative.crossing_with_straight_heading(
+        ctx.vars["boat_speed"], ctx.vars["current_speed"], ctx.vars["river_width"]
+    )
+
+
+@when(parsers.re(r"^the straight-across heading is computed$"))
+@catch
+def compute_straight_crossing_heading(ctx):
+    ctx.result = k2d_relative.straight_crossing_heading(
+        ctx.vars["boat_speed"], ctx.vars["current_speed"], ctx.vars["river_width"]
+    )
+
+
+@when(parsers.re(r"^the total velocity is computed$"))
+@catch
+def compute_total_velocity(ctx):
+    ctx.result = k2d_relative.compose(ctx.vars["velocity1"], ctx.vars["velocity2"])
+
+
+@when(parsers.re(r"^the relative velocity is computed$"))
+@catch
+def compute_relative_velocity_2d(ctx):
+    ctx.result = k2d_relative.difference(ctx.vars["velocity1"], ctx.vars["velocity2"])
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -772,6 +967,20 @@ _RESULT_KEYS = {
     "the steady-state amplitude": lambda c: c.result,
     "the resonant angular frequency": lambda c: c.result,
     "the amplitude at resonance": lambda c: c.result,
+    # -- ch. 4 --
+    "the time of flight": lambda c: c.result["time_of_flight"],
+    "the peak height": lambda c: c.result["max_height"],
+    "the range": lambda c: c.result["range"],
+    "the trajectory height": lambda c: c.result,
+    "the crossing time": lambda c: c.result["crossing_time"],
+    "the drift": lambda c: c.result["drift"],
+    "the ground speed": lambda c: c.result["ground_speed"],
+    "the heading angle": lambda c: c.result["heading"],
+    "the radius": lambda c: c.result["radius"],
+    "the circular speed": lambda c: c.result["speed"],
+    "the circular period": lambda c: c.result["period"],
+    "the angular velocity": lambda c: c.result["angular_velocity"],
+    "the centripetal acceleration": lambda c: c.result["centripetal_acceleration"],
 }
 
 _GENERIC_THEN = parsers.re(
@@ -866,6 +1075,51 @@ def check_solution_times(ctx, items):
     for got, want in zip(times, expected):
         _assert_close(got, want, approx=True)
     assert len(times) == len(expected)
+
+
+@then(parsers.re(r"^the (?P<comp>[xyz]) component is (?P<val>.+)$"))
+def check_vector_component(ctx, comp, val):
+    idx = {"x": 0, "y": 1, "z": 2}[comp]
+    _assert_close(ctx.result[idx], q(val), approx=False)
+
+
+@then(parsers.re(r"^the magnitude is(?P<approx> approximately)? (?P<val>.+)$"))
+def check_vector_magnitude(ctx, approx, val):
+    _assert_close(k2d_vectors.magnitude(ctx.result), q(val), bool(approx))
+
+
+@then(parsers.re(r"^the direction is(?P<approx> approximately)? (?P<val>.+)$"))
+def check_vector_direction(ctx, approx, val):
+    _assert_close(k2d_vectors.angle(ctx.result), q(val), bool(approx))
+
+
+@then(parsers.re(
+    r"^the (?P<part>tangential|radial) magnitude is(?P<approx> approximately)? (?P<val>.+)$"
+))
+def check_decomposition_magnitude(ctx, part, approx, val):
+    _assert_close(ctx.result[f"{part}_magnitude"], q(val), bool(approx))
+
+
+@then(parsers.re(r"^the (?P<comp>[xyz]) coordinate is(?P<approx> approximately)? (?P<val>.+)$"))
+def check_projectile_coordinate(ctx, comp, approx, val):
+    _assert_close(ctx.result[comp], q(val), bool(approx))
+
+
+@then(parsers.re(
+    r"^the (?P<part>horizontal|vertical) velocity is(?P<approx> approximately)? (?P<val>.+)$"
+))
+def check_projectile_velocity_component(ctx, part, approx, val):
+    key = {"horizontal": "vx", "vertical": "vy"}[part]
+    _assert_close(ctx.result[key], q(val), bool(approx))
+
+
+@then(parsers.re(r"^the launch angles are approximately (?P<items>.+)$"))
+def check_launch_angles(ctx, items):
+    expected = sorted(q(p.strip()).to("radian").magnitude for p in items.strip("[]").split(","))
+    got = sorted(a.to("radian").magnitude for a in ctx.result)
+    for g, w in zip(got, expected):
+        assert abs(g - w) <= 5e-3 * max(abs(w), 1.0), f"expected {w} rad, got {g} rad"
+    assert len(got) == len(expected)
 
 
 @then(parsers.re(r"^an error is raised(?P<why>.*)$"))

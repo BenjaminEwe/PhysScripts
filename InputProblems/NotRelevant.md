@@ -37,6 +37,9 @@ Matching a projectile's impact point to its initial speed and angle from a figur
 Projectile motion is ch. 4 (Motion in Two and Three Dimensions). The underlying
 computation (range for given speed/angle) is scriptable there; the figure-matching
 form is not.
+**Update (ch. 4 done):** the range computations are now covered in
+`Tests/ch04_motion_in_two_and_three_dimensions/03_projectile_motion.feature`
+(the figure-matching form itself remains out of scope).
 
 ### 10060 Fysik (PG) 20251222 Q3 (direction of average acceleration from a vector figure)
 Two-dimensional vectors and a figure-only answer set: ch. 4 material, not recoverable
