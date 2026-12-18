@@ -7,7 +7,7 @@ plain ch. 3 average-velocity reasoning.
 
 
 from ..errors import PhyscriptsError
-from ..units import Q_
+from ..units import q
 
 
 def boat_speed_relative(current_speed, t_downstream, t_upstream):
@@ -23,9 +23,9 @@ def boat_speed_relative(current_speed, t_downstream, t_upstream):
 
     For ``t_u = 2 * t_d`` this gives ``v = 3 * v0``.
     """
-    v0 = Q_(current_speed)
-    td = Q_(t_downstream)
-    tu = Q_(t_upstream)
+    v0 = q(current_speed)
+    td = q(t_downstream)
+    tu = q(t_upstream)
     if tu.magnitude <= td.magnitude:
         raise PhyscriptsError(
             "upstream time must exceed downstream time (the boat is faster "

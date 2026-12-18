@@ -11,6 +11,41 @@ Documentation for each chapter is added as its features are implemented:
 - [Kinematics in one dimension](kinematics_1d.md) — position, displacement,
   velocity, acceleration, free fall, and the SUVAT equations.
 
+## Input Formats
+
+Every function argument that carries a unit accepts three forms: a Pint
+`Quantity` (`Q_(2.0, "m")`), a plain number (dimensionless), or a string.
+Strings are parsed by the package's `q()` helper, which accepts
+
+- a number with a space before the unit: `"2 m"`, `"9.81 m/s^2"`, `"220 km/h"`;
+- a compact number glued to the unit: `"2m"`, `"9.81m/s^2"`;
+- full unit names, plural or singular: `"2 meter"`, `"2 meters"`, `"2 minute"`.
+
+Compact single-word units are accepted **only when the unit has exactly one
+possible reading**. Strings that pint could read in more than one way are
+rejected with `physcripts.UnitParseError` instead of being guessed at — no
+answer is better than a wrong answer. For example:
+
+| Input | Result |
+| --- | --- |
+| `"2m"`, `"2 m"` | 2 meter |
+| `"2ms"`, `"2 ms"` | rejected — millisecond or meter·second |
+| `"2min"`, `"2 min"` | rejected — minute or meter·inch |
+| `"2amps"`, `"2 amps"` | rejected — pint would read this as attometer/second |
+| `"2 millisecond"` | 2 millisecond |
+| `"2 m s"` | 2 meter·second (explicit separation) |
+| `"2 m**2"` | 2 square meter |
+
+The error message lists every possible reading and a spelling that works.
+As a rule of thumb: symbol+symbol collisions (`ms`, `min`, `mN`, `Pa`) need
+the unit spelled out (`"2 millisecond"`, `"2 minute"`, `"2 pascal"`) or the
+factors separated (`"2 m s"`); everything else (`m`, `km`, `cm`, `mm`, `hr`,
+`mol`, `mmHg`, `m/s`, `km/h`) works in any of the three forms.
+
+`Measurement` additionally takes a single `"value ± uncertainty unit"` string
+(`Measurement("10.00 ± 0.10 m")`), with the trailing unit applying to both
+parts.
+
 ## Limitations and Assumptions
 
 The package is under active development; coverage of the curriculum grows

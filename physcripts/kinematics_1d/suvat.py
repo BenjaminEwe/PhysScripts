@@ -24,7 +24,7 @@ import math
 from dataclasses import dataclass
 
 from ..errors import InconsistentDataError, InsufficientDataError, UnreachableError
-from ..units import Q_, ureg
+from ..units import Q_, q, ureg
 
 _KEYS = ("x0", "x", "v0", "v", "a", "t")
 
@@ -77,7 +77,7 @@ class Solution:
 
 
 def _to_si(key, value):
-    return Q_(value).to(_UNITS[key]).magnitude
+    return q(value).to(_UNITS[key]).magnitude
 
 
 def _close(u, v, scale):

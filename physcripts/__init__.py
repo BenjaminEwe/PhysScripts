@@ -9,11 +9,12 @@ from .errors import (
     InsufficientDataError,
     NonDifferentiableError,
     PhyscriptsError,
+    UnitParseError,
     UnreachableError,
     ZeroIntervalError,
 )
 from .measurement import Measurement
-from .units import Q_, ureg
+from .units import Q_, q, ureg
 
 __all__ = [
     "Measurement",
@@ -21,8 +22,10 @@ __all__ = [
     "InconsistentDataError",
     "InsufficientDataError",
     "NonDifferentiableError",
+    "UnitParseError",
     "UnreachableError",
     "ZeroIntervalError",
     "Q_",
+    "q",
     "ureg",
 ]
