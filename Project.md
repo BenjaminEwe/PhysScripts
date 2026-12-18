@@ -2,28 +2,25 @@
 
 This is a project to create a set of Python scripts to solve problems in physics. The scripts are based generally on the contents of OpenStax University Physics volumes 1 and 2. The concrete problems to support come from the files in `InputProblems/` — the exam PDFs in `InputProblems/ProblemSets/` are examples of the kinds of problems we want to be able to solve, not the full scope. The full list of chapters to support is tracked in `InputProblems/Curriculum.md`.
 
-There are 2 main tasks: **test creation** and **implementation**. They are separate phases: a given run will be asked to do one or the other.
+There are 2 main activities, **test creation** and **implementation**. They are done together in a single run per chapter: write the tests first, then go straight into implementation — no separate GitHub issues and no test-only pull requests.
 
-# Task: Test creation
+# Workflow (per chapter)
 
-We will be using test-driven development. For the relevant problems (see `InputProblems/Curriculum.md`), evaluate:
+We will be using test-driven development. For the relevant problems (see `InputProblems/Curriculum.md`), do:
+
+**Test creation**
 
 1. Is this something a script could help solve? A question like "Given v_x=foo and theta=bar, find the distance of..." can easily be helped with a script, but a question like "Is centripetal force a real or fictitious force" is less likely to be relevant.
-2. Write Gherkin-style tests for the expected functionality. Feel free to borrow very directly from the supplied problems.
+2. Write Gherkin-style tests for the expected functionality. Feel free to borrow very directly from the supplied problems. The tests themselves are the specification of what to implement, so make them state the functionality (inputs, units, expected behaviour) clearly.
 3. Note down in `InputProblems/NotRelevant.md` any problems you don't find relevant for scripting, along with a short explanation of your reasoning.
-4. Create an issue for the feature, commit the tests on a branch, and submit a pull request.
 
-The implementation phase later uses these issues to find what to implement, so make each issue describe the functionality (inputs, units, expected behaviour) clearly.
+**Implementation** (continues in the same run)
 
-# Task: Implementation
-
-1. Pick an open issue created by the test-creation phase and implement the functionality it describes.
-2. Check all tests succeed.
-3. Write Zensical documentation for the functionality. See `ZensicalGuidelines.md`.
-4. Evaluate if these are the final scripts needed for a chapter. If so, move that chapter from To Do into Done in `InputProblems/Curriculum.md`.
-5. Create a commit closing the issue and submit a pull request.
-
-See `Implementation.md` for general implementation rules.
+4. Implement the functionality the tests describe. See `Implementation.md` for general implementation rules.
+5. Check all tests succeed.
+6. Write Zensical documentation for the functionality. See `ZensicalGuidelines.md`.
+7. Evaluate if these are the final scripts needed for a chapter. If so, move that chapter from To Do into Done in `InputProblems/Curriculum.md`.
+8. Commit everything (tests, implementation, docs) on a branch and submit a single pull request.
 
 # Programming Generally
 
