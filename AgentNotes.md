@@ -20,6 +20,11 @@ Notes for future agent runs: limitations, workarounds, and useful environment fa
 * The `main` branch is protected by the `mainProtect` ruleset: PRs required (0 approvals, so self-merge works), the four CI checks must pass, branches must be up to date, and merge conversation threads must be resolved.
 * Enable native auto-merge when opening PRs: `gh pr merge --auto --merge` (repo setting "Allow auto-merge" is on).
 
+## Agent workflow habits (added 2026-12-18)
+
+* **Committing good work:** if the user asks to commit something and there is other good, finished work in the working tree that has not been committed yet, commit it all in the same go — do not ask first. (Leave obvious junk and accidental files, like stray scratch files, out of it and mention them instead.)
+* **Pull requests:** push branches and open PRs proactively without asking. Only check with the user before doing something potentially destructive to main history, e.g. force-pushing, rewriting, or deleting shared history. Never push directly to `main` (see `GithubInstructions.md`).
+
 ## Documentation style (added 2026-12-18)
 
 Follow `ZensicalGuidelines.md` — it now has a "Documentation style rules"
