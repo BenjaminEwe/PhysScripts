@@ -39,8 +39,14 @@ jobs:
 
           # 90 attempts at 20 s = 30 min, safely inside the job timeout.
           for i in $(seq 1 90); do
+            # `gh api --paginate` emits each page as its own document, and each
+            # page is an object {"total_count": N, "check_runs": [...]}. Slurp
+            # the pages into one array and feed only the page objects (not the
+            # `total_count` number) into `.check_runs[]`, or jq fails with
+            # "Cannot index number with string check_runs" and the whole
+            # pipeline yields nothing.
             other=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs" --paginate \
-              | jq -c "[.[] | .check_runs[] | select(.check_suite.id != $suite)]")
+              | jq -cs '[.[] | select(.check_runs) | .check_runs[] | select(.check_suite.id != '"$suite"')]')
             total=$(echo "$other" | jq 'length')
             pending=$(echo "$other" | jq '[.[] | select(.status != "completed")] | length')
             failed=$(echo "$other" | jq '[.[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')
