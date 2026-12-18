@@ -14,6 +14,8 @@ Documentation for each chapter is added as its features are implemented:
   friction, centripetal force, drag, and terminal speed.
 - [Work and Kinetic Energy](work_energy.md) — work, kinetic energy, the
   work-energy theorem, and power.
+- [Linear Momentum and Collisions](linear_momentum.md) — momentum, impulse,
+  collisions, center of mass, and rocket propulsion.
 
 ## Input Formats
 
