@@ -23,7 +23,6 @@ OpenStax University Physics 1:
 * 9 Linear Momentum and Collisions
 * 10 Fixed-Axis Rotation
 * 11 Angular Momentum
-* 13 Gravitation
 * 15 Oscillations
 
 OpenStax University Physics 2:
@@ -45,3 +44,4 @@ OpenStax University Physics 2:
 OpenStax University Physics 1:
 
 * 3 Motion Along a Straight Line
+* 13 Gravitation

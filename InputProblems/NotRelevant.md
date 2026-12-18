@@ -46,3 +46,11 @@ from the text.
 Only the free-fall part (infer local g from drop height and fall time, 1.80 m / 0.87 s)
 is chapter 3 — it is covered in `05_free_fall.feature`. The planet-radius part
 (g = GM/R²) belongs to ch. 13 (Gravitation) and is deliberately left for that chapter.
+**Update (ch. 13 done):** the planet-radius part is now covered in
+`Tests/ch13_gravitation/02_gravitation_near_earths_surface.feature`.
+
+### 202412 - Exam Q9 (satellite in an elliptical orbit → where is Earth?)
+Conceptual Kepler's-first-law question: the answer is which marked point of a drawn
+ellipse the focus sits at. The data live in a figure pdftotext cannot extract, and no
+computation is requested. The scriptable Kepler content (third law, areal velocity,
+vis-viva) is covered by the ch. 13 tests.

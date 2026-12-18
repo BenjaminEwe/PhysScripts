@@ -22,6 +22,7 @@ from physcripts import (
     Q_,
     q,
 )
+from physcripts.gravitation import energy, kepler, newton, orbits, surface, tidal
 from physcripts.kinematics_1d import (
     average,
     displacement,
@@ -324,9 +325,168 @@ def compute_boat(ctx):
     )
 
 
+# ------------------------------------------------- ch. 13 gravitation ---
+
+@when(parsers.re(r"^the gravitational force between the two masses is computed$"))
+@catch
+def compute_gravitational_force(ctx):
+    ctx.result = newton.force(ctx.vars["m1"], ctx.vars["m2"], ctx.vars["r"])
+
+
+@when(parsers.re(r"^the separation of the two masses is computed$"))
+@catch
+def compute_separation(ctx):
+    ctx.result = newton.separation(ctx.vars["m1"], ctx.vars["m2"], ctx.vars["F"])
+
+
+@when(parsers.re(r"^the gravitational field strength is computed$"))
+@catch
+def compute_field(ctx):
+    ctx.result = newton.field(ctx.vars["M"], ctx.vars["r"])
+
+
+@when(parsers.re(r"^the surface gravity is computed$"))
+@catch
+def compute_surface_g(ctx):
+    ctx.result = surface.surface_g(ctx.vars["M"], ctx.vars["R"])
+
+
+@when(parsers.re(r"^the planet radius is inferred from the drop test$"))
+@catch
+def compute_radius_from_drop_test(ctx):
+    g_local = freefall.local_g(ctx.vars["h"], ctx.vars["t_fall"])
+    ctx.g_inferred = g_local
+    ctx.result = surface.radius_from_g(ctx.vars["M"], g_local)
+
+
+@when(parsers.re(r"^the surface gravity at altitude is computed$"))
+@catch
+def compute_g_at_altitude(ctx):
+    ctx.result = surface.g_at_altitude(ctx.vars["M"], ctx.vars["R"], ctx.vars["h"])
+
+
+@when(parsers.re(r"^the altitude where gravity drops to the target is computed$"))
+@catch
+def compute_altitude_for_g(ctx):
+    ctx.result = surface.altitude_for_g(ctx.vars["M"], ctx.vars["R"], ctx.vars["g_target"])
+
+
+@when(parsers.re(r"^the mean density is computed$"))
+@catch
+def compute_density(ctx):
+    ctx.result = surface.density_from_g(ctx.vars["g"], ctx.vars["R"])
+
+
+@when(parsers.re(r"^the gravitational potential energy is computed$"))
+@catch
+def compute_potential_energy(ctx):
+    ctx.result = energy.potential_energy(ctx.vars["m1"], ctx.vars["m2"], ctx.vars["r"])
+
+
+@when(parsers.re(r"^the change in gravitational potential energy is computed$"))
+@catch
+def compute_potential_energy_change(ctx):
+    ctx.result = energy.change(
+        ctx.vars["m1"], ctx.vars["m2"], ctx.vars["r_start"], ctx.vars["r_end"]
+    )
+
+
+@when(parsers.re(r"^the escape speed is computed$"))
+@catch
+def compute_escape_speed(ctx):
+    ctx.result = energy.escape_velocity(ctx.vars["M"], ctx.vars["R"])
+
+
+@when(parsers.re(r"^the escape speed from the surface gravity is computed$"))
+@catch
+def compute_escape_speed_from_g(ctx):
+    ctx.result = energy.escape_velocity_from_g(ctx.vars["g"], ctx.vars["R"])
+
+
+@when(parsers.re(r"^the speed from energy conservation is computed$"))
+@catch
+def compute_speed_from_conservation(ctx):
+    ctx.result = energy.speed_from_conservation(
+        ctx.vars["M"],
+        ctx.vars["r_start"],
+        ctx.vars["v_start"],
+        ctx.vars["r_end"],
+    )
+
+
+@when(parsers.re(r"^the circular orbit speed is computed$"))
+@catch
+def compute_circular_speed(ctx):
+    ctx.result = orbits.circular_speed(ctx.vars["M"], ctx.vars["r"])
+
+
+@when(parsers.re(r"^the circular orbit period is computed$"))
+@catch
+def compute_circular_period(ctx):
+    ctx.result = orbits.circular_period(ctx.vars["M"], ctx.vars["r"])
+
+
+@when(parsers.re(r"^the orbit altitude from the period is computed$"))
+@catch
+def compute_orbit_altitude(ctx):
+    ctx.radius = orbits.radius_from_period(ctx.vars["M"], ctx.vars["T"])
+    ctx.result = orbits.altitude_from_period(ctx.vars["M"], ctx.vars["R"], ctx.vars["T"])
+
+
+@when(parsers.re(r"^the orbital energies are computed$"))
+@catch
+def compute_orbital_energies(ctx):
+    ctx.result = {
+        "K": orbits.kinetic_energy(ctx.vars["m"], ctx.vars["M"], ctx.vars["r"]),
+        "U": orbits.potential_energy(ctx.vars["m"], ctx.vars["M"], ctx.vars["r"]),
+        "E": orbits.total_energy(ctx.vars["m"], ctx.vars["M"], ctx.vars["r"]),
+    }
+
+
+@when(parsers.re(r"^the semi-major axis is computed$"))
+@catch
+def compute_semi_major_axis(ctx):
+    ctx.result = kepler.semi_major_axis(
+        ctx.vars["M"], ctx.vars["T"], orbiting_mass=ctx.vars.get("m")
+    )
+
+
+@when(parsers.re(r"^the orbital period from the semi-major axis is computed$"))
+@catch
+def compute_period_from_semi_major(ctx):
+    ctx.result = kepler.period(ctx.vars["M"], ctx.vars["a"])
+
+
+@when(parsers.re(r"^the vis-viva speed is computed$"))
+@catch
+def compute_vis_viva(ctx):
+    ctx.result = kepler.vis_viva_speed(ctx.vars["M"], ctx.vars["r"], ctx.vars["a"])
+
+
+@when(parsers.re(r"^the areal velocity is computed$"))
+@catch
+def compute_areal_velocity(ctx):
+    ctx.result = kepler.areal_velocity(ctx.vars["r"], ctx.vars["v_perp"])
+
+
+@when(parsers.re(r"^the tidal acceleration is computed$"))
+@catch
+def compute_tidal_acceleration(ctx):
+    ctx.result = tidal.tidal_acceleration(ctx.vars["M"], ctx.vars["d"], ctx.vars["R"])
+
+
+@when(parsers.re(r"^the Roche limit is computed$"))
+@catch
+def compute_roche_limit(ctx):
+    ctx.result = tidal.roche_limit(
+        ctx.vars["R"], ctx.vars["rho_planet"], ctx.vars["rho_satellite"]
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
+    # -- ch. 3 --
     "the total displacement": lambda c: c.result["disp"],
     "the displacement magnitude": lambda c: c.result["mag"],
     "the distance traveled": lambda c: c.result["dist"],
@@ -354,6 +514,33 @@ _RESULT_KEYS = {
     "the velocity": lambda c: c.v_t,
     "the position": lambda c: c.x_t,
     "the displacement over the interval": lambda c: c.disp_interval,
+    # -- ch. 13 --
+    "the gravitational force": lambda c: c.result,
+    "the separation": lambda c: c.result,
+    "the gravitational field": lambda c: c.result,
+    "the surface gravity": lambda c: c.result,
+    "the inferred surface gravity": lambda c: c.g_inferred,
+    "the planet radius": lambda c: c.result,
+    "the gravity at altitude": lambda c: c.result,
+    "the altitude": lambda c: c.result,
+    "the mean density": lambda c: c.result,
+    "the gravitational potential energy": lambda c: c.result,
+    "the change in potential energy": lambda c: c.result,
+    "the escape speed": lambda c: c.result,
+    "the speed from energy conservation": lambda c: c.result,
+    "the circular orbit speed": lambda c: c.result,
+    "the circular orbit period": lambda c: c.result,
+    "the orbit radius": lambda c: c.radius,
+    "the orbit altitude": lambda c: c.result,
+    "the orbital kinetic energy": lambda c: c.result["K"],
+    "the orbital potential energy": lambda c: c.result["U"],
+    "the total orbital energy": lambda c: c.result["E"],
+    "the semi-major axis": lambda c: c.result,
+    "the orbital period": lambda c: c.result,
+    "the vis-viva speed": lambda c: c.result,
+    "the areal velocity": lambda c: c.result,
+    "the tidal acceleration": lambda c: c.result,
+    "the Roche limit": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
