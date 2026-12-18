@@ -40,3 +40,14 @@ explicit keyword assignments in the default parameter order
 Commands are grouped under
 concept-level `## <Concept>` sections (never one long "Available Commands"
 list); the page template in `ZensicalGuidelines.md` shows the layout.
+
+## Git history rewrite (2026-12-18)
+
+The ~150 MB of binary source material (exam PDFs, OpenStax volumes, formula booklet, `ProblemSets/`) was removed from **all** history with `git-filter-repo` and force-pushed. Consequences:
+
+* Every commit SHA changed. Old clones are invalid — re-clone, or `git fetch && git reset --hard origin/main` after deleting stale local branches.
+* `InputProblems/` binaries still exist on disk locally (gitignored). The exam sets live only on disk now — back them up outside git if they matter.
+* Full pre-rewrite mirror: `~/Projects/PhysScripts-pre-rewrite-backup.git` (143 MB). The pushed rewritten state: `~/Projects/PhysScripts-rewritten.git`.
+* All rewritten commits were re-signed with the repo SSH key (`gpgsig-sha256` header — SHA-256 repos use that header name, not `gpgsig`). Verify with `git -c gpg.ssh.allowedSignersFile=<file> verify-commit <sha>`.
+* One now-empty commit ("Add input problem sets and reference material") was pruned by filter-repo; its text changes remain via the other commit of that PR.
+* **git-filter-repo 2.47.0 crashes on SHA-256 repos** (`_IDS.translate` hardcodes 40-char ids). The installed copy in `.venv/lib/python3.14/site-packages/git_filter_repo.py` is patched (`len(idnum) not in (40, 64)`; original saved as `git_filter_repo.py.sha256bak`). Re-apply the patch if the venv is rebuilt, or upgrade when upstream supports SHA-256.
