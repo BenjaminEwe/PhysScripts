@@ -16,6 +16,7 @@ nav = [
   { "Home" = "index.md" },
   { "Kinematics (1D)" = "kinematics_1d.md" },
   { "Gravitation" = "gravitation.md" },
+  { "Oscillations" = "oscillations.md" },
 ]
 
 [project.theme]

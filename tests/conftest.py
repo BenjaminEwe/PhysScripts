@@ -32,6 +32,9 @@ from physcripts.kinematics_1d import (
     relative,
     suvat,
 )
+from physcripts.oscillations import damped, forced, pendulums
+from physcripts.oscillations import energy as oscillation_energy
+from physcripts.oscillations import shm as oscillation_shm
 
 SUVAT_KEYS = ("x0", "x", "v0", "v", "a", "t")
 
@@ -483,6 +486,210 @@ def compute_roche_limit(ctx):
     )
 
 
+# ------------------------------------------------- ch. 15 oscillations ---
+
+@when(parsers.re(r"^the angular frequency is computed$"))
+@catch
+def compute_angular_frequency(ctx):
+    ctx.result = oscillation_shm.angular_frequency(
+        ctx.vars["spring_constant"], ctx.vars["mass"]
+    )
+
+
+@when(parsers.re(r"^the period is computed$"))
+@catch
+def compute_period(ctx):
+    ctx.result = oscillation_shm.period(ctx.vars["mass"], ctx.vars["spring_constant"])
+
+
+@when(parsers.re(r"^the frequency is computed$"))
+@catch
+def compute_frequency(ctx):
+    ctx.result = oscillation_shm.frequency(ctx.vars["mass"], ctx.vars["spring_constant"])
+
+
+@when(parsers.re(r"^the period from the angular frequency is computed$"))
+@catch
+def compute_period_from_omega(ctx):
+    ctx.result = oscillation_shm.period_from_angular_frequency(ctx.vars["omega"])
+
+
+@when(parsers.re(r"^the phase constants consistent with the initial position are computed$"))
+@catch
+def compute_phase_constants(ctx):
+    ctx.result = oscillation_shm.phase_constant(ctx.vars["amplitude"], ctx.vars["x0"])
+
+
+@when(parsers.re(r"^the phase constant is computed$"))
+@catch
+def compute_phase_constant(ctx):
+    ctx.result = oscillation_shm.phase_constant(
+        ctx.vars["amplitude"], ctx.vars["x0"], ctx.vars["v0"]
+    )
+
+
+@when(parsers.re(r"^the SHM state at t = (?P<t>.+) is computed$"))
+@catch
+def compute_shm_state(ctx, t):
+    ctx.result = oscillation_shm.evaluate(
+        ctx.vars["amplitude"],
+        ctx.vars["omega"],
+        ctx.vars["phi"],
+        q(t),
+    )
+
+
+@when(parsers.re(r"^the maximum speed is computed$"))
+@catch
+def compute_max_speed(ctx):
+    ctx.result = oscillation_shm.max_speed(ctx.vars["amplitude"], ctx.vars["omega"])
+
+
+@when(parsers.re(r"^the total energy is computed$"))
+@catch
+def compute_total_energy(ctx):
+    ctx.result = oscillation_energy.total_energy(
+        ctx.vars["spring_constant"], ctx.vars["amplitude"]
+    )
+
+
+@when(parsers.re(r"^the potential energy is computed$"))
+@catch
+def compute_potential_energy_shm(ctx):
+    ctx.result = oscillation_energy.potential_energy(
+        ctx.vars["spring_constant"], ctx.vars["displacement"]
+    )
+
+
+@when(parsers.re(r"^the kinetic energy is computed$"))
+@catch
+def compute_kinetic_energy_shm(ctx):
+    ctx.result = oscillation_energy.kinetic_energy(
+        ctx.vars["mass"],
+        ctx.vars["spring_constant"],
+        ctx.vars["amplitude"],
+        ctx.vars["displacement"],
+    )
+
+
+@when(parsers.re(r"^the speed at the displacement is computed$"))
+@catch
+def compute_speed_at_displacement(ctx):
+    ctx.result = oscillation_energy.speed(
+        ctx.vars["mass"],
+        ctx.vars["spring_constant"],
+        ctx.vars["amplitude"],
+        ctx.vars["displacement"],
+    )
+
+
+@when(parsers.re(r"^the simple pendulum period is computed$"))
+@catch
+def compute_simple_pendulum_period(ctx):
+    ctx.result = pendulums.simple_period(
+        ctx.vars["length"], gravitational_acceleration=ctx.vars.get("g")
+    )
+
+
+@when(parsers.re(r"^the pendulum length is computed$"))
+@catch
+def compute_pendulum_length(ctx):
+    ctx.result = pendulums.simple_length(ctx.vars["period"], ctx.vars.get("g"))
+
+
+@when(parsers.re(r"^the physical pendulum period is computed$"))
+@catch
+def compute_physical_pendulum_period(ctx):
+    ctx.result = pendulums.physical_period(
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["mass"],
+        ctx.vars["distance_to_pivot"],
+        gravitational_acceleration=ctx.vars.get("g"),
+    )
+
+
+@when(parsers.re(r"^the torsional pendulum period is computed$"))
+@catch
+def compute_torsional_period(ctx):
+    ctx.result = pendulums.torsional_period(
+        ctx.vars["moment_of_inertia"], ctx.vars["torsion_constant"]
+    )
+
+
+@when(parsers.re(r"^the damping regime is determined$"))
+@catch
+def compute_damping_regime(ctx):
+    ctx.result = damped.regime(
+        ctx.vars["mass"], ctx.vars["spring_constant"], ctx.vars["damping_coefficient"]
+    )
+
+
+@when(parsers.re(r"^the envelope time constant is computed$"))
+@catch
+def compute_time_constant(ctx):
+    ctx.result = damped.envelope_time_constant(
+        ctx.vars["mass"], ctx.vars["damping_coefficient"]
+    )
+
+
+@when(parsers.re(r"^the damped amplitude at t = (?P<t>.+) is computed$"))
+@catch
+def compute_damped_amplitude(ctx, t):
+    ctx.result = damped.amplitude(
+        ctx.vars["amplitude0"],
+        ctx.vars["mass"],
+        ctx.vars["damping_coefficient"],
+        q(t),
+    )
+
+
+@when(parsers.re(r"^the amplitude half-life is computed$"))
+@catch
+def compute_half_life(ctx):
+    ctx.result = damped.amplitude_half_life(
+        ctx.vars["mass"], ctx.vars["damping_coefficient"]
+    )
+
+
+@when(parsers.re(r"^the damped angular frequency is computed$"))
+@catch
+def compute_damped_omega(ctx):
+    ctx.result = damped.damped_angular_frequency(
+        ctx.vars["mass"], ctx.vars["spring_constant"], ctx.vars["damping_coefficient"]
+    )
+
+
+@when(parsers.re(r"^the steady-state amplitude is computed$"))
+@catch
+def compute_steady_state_amplitude(ctx):
+    ctx.result = forced.steady_state_amplitude(
+        ctx.vars["force_amplitude"],
+        ctx.vars["mass"],
+        ctx.vars["spring_constant"],
+        ctx.vars["damping_coefficient"],
+        ctx.vars["driving_angular_frequency"],
+    )
+
+
+@when(parsers.re(r"^the resonant angular frequency is computed$"))
+@catch
+def compute_resonant_omega(ctx):
+    ctx.result = forced.resonant_angular_frequency(
+        ctx.vars["mass"], ctx.vars["spring_constant"], ctx.vars["damping_coefficient"]
+    )
+
+
+@when(parsers.re(r"^the amplitude at resonance is computed$"))
+@catch
+def compute_amplitude_at_resonance(ctx):
+    ctx.result = forced.amplitude_at_resonance(
+        ctx.vars["force_amplitude"],
+        ctx.vars["mass"],
+        ctx.vars["spring_constant"],
+        ctx.vars["damping_coefficient"],
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -541,6 +748,30 @@ _RESULT_KEYS = {
     "the areal velocity": lambda c: c.result,
     "the tidal acceleration": lambda c: c.result,
     "the Roche limit": lambda c: c.result,
+    # -- ch. 15 --
+    "the angular frequency": lambda c: c.result,
+    "the period": lambda c: c.result,
+    "the frequency": lambda c: c.result,
+    "the phase constant": lambda c: c.result,
+    "the position at that time": lambda c: c.result["position"],
+    "the velocity at that time": lambda c: c.result["velocity"],
+    "the acceleration at that time": lambda c: c.result["acceleration"],
+    "the maximum speed": lambda c: c.result,
+    "the total energy": lambda c: c.result,
+    "the potential energy": lambda c: c.result,
+    "the kinetic energy": lambda c: c.result,
+    "the speed at the displacement": lambda c: c.result,
+    "the pendulum period": lambda c: c.result,
+    "the pendulum length": lambda c: c.result,
+    "the physical pendulum period": lambda c: c.result,
+    "the torsional period": lambda c: c.result,
+    "the time constant": lambda c: c.result,
+    "the damped amplitude": lambda c: c.result,
+    "the half-life": lambda c: c.result,
+    "the damped angular frequency": lambda c: c.result,
+    "the steady-state amplitude": lambda c: c.result,
+    "the resonant angular frequency": lambda c: c.result,
+    "the amplitude at resonance": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -596,9 +827,33 @@ def check_single(ctx):
     assert not isinstance(ctx.result, list)
 
 
-@then(parsers.re(r"^a list of (?P<n>\d+) (?:solutions|times) is returned$"))
+@then(parsers.re(r"^a list of (?P<n>\d+) (?:solutions|times|phases) is returned$"))
 def check_list(ctx, n):
     assert isinstance(ctx.result, list) and len(ctx.result) == int(n)
+
+
+@then(parsers.re(r"^the phase constants are approximately (?P<items>.+)$"))
+def check_phase_constants(ctx, items):
+    expected = sorted(q(p.strip()) for p in items.strip("[]").split(","))
+    got = sorted(ctx.result)
+    for g, w in zip(got, expected):
+        _assert_close(g, w, approx=True)
+    assert len(got) == len(expected)
+
+
+@then(parsers.re(r"^the motion is underdamped$"))
+def check_underdamped(ctx):
+    assert ctx.result == damped.UNDERDAMPED
+
+
+@then(parsers.re(r"^the motion is critically damped$"))
+def check_critically_damped(ctx):
+    assert ctx.result == damped.CRITICALLY_DAMPED
+
+
+@then(parsers.re(r"^the motion is overdamped$"))
+def check_overdamped(ctx):
+    assert ctx.result == damped.OVERDAMPED
 
 
 @then(parsers.re(r"^the solution times are approximately (?P<items>.+)$"))
