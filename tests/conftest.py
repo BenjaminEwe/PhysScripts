@@ -58,6 +58,10 @@ from physcripts.newton_applications import (
 from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
+from physcripts.work_energy import energy as we_energy
+from physcripts.work_energy import power as we_power
+from physcripts.work_energy import theorem as we_theorem
+from physcripts.work_energy import work as we_work
 
 SUVAT_KEYS = ("x0", "x", "v0", "v", "a", "t")
 
@@ -148,6 +152,24 @@ def set_function(ctx, fname, expr):
 @given(parsers.re(r"^(?P<fname>v[xyz])\(t\) = (?P<expr>.+)$"))
 def set_velocity_component_function(ctx, fname, expr):
     ctx.vars[f"{fname}_fn"] = fn_from_expression(expr)
+
+
+@given(parsers.re(r"^force\(x\) = (?P<expr>.+)$"))
+def set_position_force_function(ctx, expr):
+    """Define F(x) with x expressed numerically in metres.
+
+    The trailing unit is the force unit, matching the existing x(t)/v(t)
+    expression syntax used by the other feature specifications.
+    """
+    expr_text, unit_text = expr.rsplit(" ", 1)
+    x = sp.Symbol("x")
+    expression = sp.sympify(expr_text.replace("^", "**"))
+    evaluate = sp.lambdify(x, expression, "math")
+
+    def force(position):
+        return Q_(evaluate(q(position).to("m").magnitude), unit_text)
+
+    ctx.vars["force_fn"] = force
 
 
 @given(parsers.re(r"^the acceleration segments (?P<items>.+)$"))
@@ -1304,6 +1326,150 @@ def compute_linear_fall_velocity(ctx):
     )
 
 
+# ------------------------------------- ch. 7 Work and kinetic energy ----
+
+@when(parsers.re(r"^the work of a constant force is computed$"))
+@catch
+def compute_constant_work(ctx):
+    ctx.result = we_work.constant(
+        ctx.vars["force"],
+        ctx.vars["displacement"],
+        ctx.vars.get("angle", "0 degree"),
+    )
+
+
+@when(parsers.re(r"^the work of a vector force is computed$"))
+@catch
+def compute_vector_work(ctx):
+    ctx.result = we_work.vector(ctx.vars["force"], ctx.vars["displacement"])
+
+
+@when(parsers.re(r"^the work of a variable force is computed$"))
+@catch
+def compute_variable_work(ctx):
+    ctx.result = we_work.variable(
+        ctx.vars["force_fn"], ctx.vars["initial_position"], ctx.vars["final_position"]
+    )
+
+
+@when(parsers.re(r"^the work of gravity is computed$"))
+@catch
+def compute_gravitational_work(ctx):
+    ctx.result = we_work.gravitational(
+        ctx.vars["weight"], ctx.vars["vertical_displacement"]
+    )
+
+
+@when(parsers.re(r"^the work of friction is computed$"))
+@catch
+def compute_friction_work(ctx):
+    ctx.result = we_work.friction(
+        ctx.vars["normal_force"], ctx.vars["coefficient"], ctx.vars["path_length"]
+    )
+
+
+@when(parsers.re(r"^the spring constant is inferred from the work$"))
+@catch
+def compute_spring_constant_from_work(ctx):
+    ctx.result = we_work.spring_constant_from_work(
+        ctx.vars["work_required"], ctx.vars["stretch"]
+    )
+
+
+@when(parsers.re(r"^the work required to stretch the spring is computed$"))
+@catch
+def compute_spring_work_required(ctx):
+    ctx.result = we_work.spring_required(
+        ctx.vars["spring_constant"],
+        ctx.vars["initial_position"],
+        ctx.vars["final_position"],
+    )
+
+
+@when(parsers.re(r"^the translational kinetic energy is computed$"))
+@catch
+def compute_translational_kinetic_energy(ctx):
+    ctx.result = we_energy.kinetic(ctx.vars["mass"], ctx.vars["speed"])
+
+
+@when(parsers.re(r"^the kinetic energy from momentum is computed$"))
+@catch
+def compute_kinetic_energy_from_momentum(ctx):
+    ctx.result = we_energy.from_momentum(ctx.vars["mass"], ctx.vars["momentum"])
+
+
+@when(parsers.re(r"^the system kinetic energy is computed$"))
+@catch
+def compute_system_kinetic_energy(ctx):
+    ctx.result = we_energy.system(ctx.vars["masses"], ctx.vars["speeds"])
+
+
+@when(parsers.re(r"^the relative kinetic energy is computed$"))
+@catch
+def compute_relative_kinetic_energy(ctx):
+    ctx.result = we_energy.relative(
+        ctx.vars["mass"], ctx.vars["velocity"], ctx.vars["frame_velocity"]
+    )
+
+
+@when(parsers.re(r"^the final speed from the work-energy theorem is computed$"))
+@catch
+def compute_final_speed_from_work(ctx):
+    ctx.result = we_theorem.final_speed(
+        ctx.vars["mass"], ctx.vars["initial_speed"], ctx.vars["net_work"]
+    )
+
+
+@when(parsers.re(r"^the average stopping force is computed$"))
+@catch
+def compute_average_stopping_force(ctx):
+    ctx.result = we_theorem.average_stopping_force(
+        ctx.vars["mass"], ctx.vars["initial_speed"], ctx.vars["stopping_distance"]
+    )
+
+
+@when(parsers.re(r"^the wind work from the work-energy theorem is computed$"))
+@catch
+def compute_wind_work(ctx):
+    gravitational_work = we_work.gravitational(
+        weight=ctx.vars["mass"] * ctx.vars["g"],
+        vertical_displacement=ctx.vars["height_change"],
+    )
+    ctx.result = we_theorem.net_work(
+        ctx.vars["mass"], ctx.vars["initial_speed"], ctx.vars["final_speed"]
+    ) - gravitational_work
+
+
+@when(parsers.re(r"^the thermal energy from the work-energy theorem is computed$"))
+@catch
+def compute_thermal_energy(ctx):
+    gravitational_work = we_work.gravitational(
+        weight=ctx.vars["mass"] * ctx.vars["g"],
+        vertical_displacement=-ctx.vars["height_drop"],
+    )
+    ctx.result = gravitational_work - we_theorem.net_work(
+        ctx.vars["mass"], ctx.vars["initial_speed"], ctx.vars["final_speed"]
+    )
+
+
+@when(parsers.re(r"^the average power is computed$"))
+@catch
+def compute_average_power(ctx):
+    ctx.result = we_power.average(ctx.vars["work"], ctx.vars["elapsed_time"])
+
+
+@when(parsers.re(r"^the instantaneous power is computed$"))
+@catch
+def compute_instantaneous_power(ctx):
+    ctx.result = we_power.instantaneous(ctx.vars["force"], ctx.vars["velocity"])
+
+
+@when(parsers.re(r"^the work from constant power is computed$"))
+@catch
+def compute_work_from_constant_power(ctx):
+    ctx.result = we_power.work(ctx.vars["power"], ctx.vars["elapsed_time"])
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -1456,6 +1622,21 @@ _RESULT_KEYS = {
     "the linear decay velocity": lambda c: c.result,
     "the linear decay position": lambda c: c.result,
     "the linear fall velocity": lambda c: c.result,
+    # -- ch. 7 --
+    "the work": lambda c: c.result,
+    "the spring constant": lambda c: c.result,
+    "the spring work": lambda c: c.result,
+    "the translational kinetic energy": lambda c: c.result,
+    "the kinetic energy from momentum": lambda c: c.result,
+    "the system kinetic energy": lambda c: c.result,
+    "the relative kinetic energy": lambda c: c.result,
+    "the work-energy final speed": lambda c: c.result,
+    "the wind work": lambda c: c.result,
+    "the thermal energy": lambda c: c.result,
+    "the average stopping force": lambda c: c.result,
+    "the average power": lambda c: c.result,
+    "the instantaneous power": lambda c: c.result,
+    "the work from constant power": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(

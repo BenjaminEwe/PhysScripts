@@ -112,3 +112,31 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
   circular-motion kinematics — scriptable with
   `physcripts.kinematics_2d.circular` from the ch. 4 module (radius from
   centripetal acceleration and angular velocity), no new ch. 5 content.
+
+## Chapter 7 (Work and Kinetic Energy) evaluation notes
+
+### Covered exam problems
+
+* 10060 Fysik (PG) 20251222 Q8 (cyclist rolling uphill with tailwind): the
+  wind work follows from the change in kinetic energy and gravitational work;
+  covered in `03_work_energy_theorem.feature`.
+* Exam_training_Physics_PF_10060_2025 Q6 (ski jumper's thermal energy): the
+  energy lost to air resistance and sliding friction follows from gravitational
+  work minus the change in kinetic energy; covered in the same feature file.
+
+### Not relevant for scripting / re-routed
+
+* 201705 English Exam Q6 (compressed spring between two masses): a conceptual
+  comparison of momentum and kinetic-energy sharing. Momentum conservation is
+  ch. 9 material; the spring-force part is already covered in ch. 5.
+* 202506 Exam Q11 (two blocks and a compressed spring): finding block A's speed
+  requires conservation of momentum, so it is re-routed to ch. 9 rather than
+  treated as a standalone ch. 7 calculation.
+* 202506 Exam Q12 (fusion kinetic-energy distribution): requires momentum
+  conservation and belongs to ch. 9.
+* Exam_training_Physics_PF_10060_2025 Q7 (bungee-jump energy curves): a
+  figure-based conceptual identification of energy curves, primarily ch. 8
+  potential energy and conservation of energy, rather than a numerical ch. 7
+  computation.
+* The gas-work and heat questions in the exam sets belong to University
+  Physics 2 thermodynamics, not to this classical-mechanics chapter.
