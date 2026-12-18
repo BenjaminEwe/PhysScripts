@@ -68,6 +68,11 @@ one chapter — one chapter is one page.
   output is shown as a comment and matches what the code actually returns
   (verify by running it). Only document user-facing features: if a function
   has no example worth showing, it does not belong in the docs.
+* **Examples name their arguments.** Write calls with explicit keyword
+  assignments — `foo(bar=x, baz=y)` — in the function's default parameter
+  order, so the call reads clearly and would also work positionally. A single
+  self-evident argument (e.g. one string to a constructor) may stay
+  positional.
 * **Keep example outputs honest.** Copy the `repr` of the real pint Quantity
   (`<Quantity(3.0, 'meter / second')>`), rounded only where noted, and never
   invent values.

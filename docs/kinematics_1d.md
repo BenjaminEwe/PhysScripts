@@ -55,7 +55,7 @@ Average velocity over an interval: (end position − start position) / elapsed
 time. Signed.
 
 ```python
-average.velocity("30 m", "10m", "2 s", "7s")
+average.velocity(x_start="30 m", x_end="10 m", t_start="2 s", t_end="7 s")
 # <Quantity(-4.0, 'meter / second')>
 ```
 
@@ -69,7 +69,7 @@ average.velocity("30 m", "10m", "2 s", "7s")
 Distance traveled divided by elapsed time. Always positive.
 
 ```python
-average.speed("6.0 m", "2 s")
+average.speed(distance="6.0 m", elapsed_time="2 s")
 # <Quantity(3.0, 'meter / second')>
 ```
 
@@ -90,7 +90,7 @@ v = v_0\,\frac{t_{\text{down}} + t_{\text{up}}}{t_{\text{up}} - t_{\text{down}}}
 $$
 
 ```python
-relative.boat("2 m/s", "3 s", "6 s")
+relative.boat(current_speed="2 m/s", t_downstream="3 s", t_upstream="6 s")
 # <Quantity(6.0, 'meter / second')>   # = 3 × current when t_up = 2 t_down
 ```
 
@@ -111,7 +111,7 @@ Instantaneous velocity as dx/dt at a time, evaluated on a unit-aware callable
 
 ```python
 x = instantaneous.from_expression("5.0*t^2 m")
-instantaneous.velocity(x, "2 s")
+instantaneous.velocity(position=x, t="2 s")
 # <Quantity(20.0, 'meter / second')>
 ```
 
@@ -131,7 +131,7 @@ Instantaneous acceleration as dv/dt at a time, on a unit-aware callable `v(t)`.
 
 ```python
 v = instantaneous.from_expression("3.0*t^2 m/s")
-instantaneous.acceleration(v, "2 s")
+instantaneous.acceleration(velocity=v, t="2 s")
 # <Quantity(12.0, 'meter / second^2')>
 ```
 
@@ -145,7 +145,7 @@ energy output grows with time:
 
 ```python
 E = instantaneous.from_expression("2.0*t^3 J")
-instantaneous.derivative(E, "2 s")
+instantaneous.derivative(f=E, t="2 s")
 # <Quantity(24.0, 'joule / second')>
 ```
 
@@ -202,9 +202,9 @@ Time when a body launched from `start_height` with initial velocity `v0`
 positive (physical) time; `all_roots=True` returns every mathematical root.
 
 ```python
-freefall.time_to_ground("1.60 m", "4.20 m/s", "9.82 m/s^2")
+freefall.time_to_ground(start_height="1.60 m", v0="4.20 m/s", g="9.82 m/s^2")
 # <Quantity(1.141, 'second')>
-freefall.time_to_ground("1.6m", "4.2m/s", "9.82m/s^2", all_roots=True)
+freefall.time_to_ground(start_height="1.6m", v0="4.2m/s", g="9.82m/s^2", all_roots=True)
 # [<Quantity(-0.286, 'second')>, <Quantity(1.141, 'second')>]
 ```
 
@@ -214,9 +214,9 @@ Times at which a vertical throw reaches a given height. Raises
 `UnreachableError` if the trajectory never gets there.
 
 ```python
-freefall.time_to_height("20 m/s", "15 m")
+freefall.time_to_height(v0="20 m/s", target_height="15 m")
 # <Quantity(0.991, 'second')>
-freefall.time_to_height("20 m/s", "15 m", all_roots=True)
+freefall.time_to_height(v0="20 m/s", target_height="15 m", all_roots=True)
 # [<Quantity(0.991, 'second')>, <Quantity(3.087, 'second')>]
 ```
 
@@ -235,7 +235,7 @@ Where a ball thrown upward from the ground at `v0` meets a ball dropped from
 `drop_height` at the same instant. Returns `(meeting_time, meeting_height)`.
 
 ```python
-freefall.meeting("50 m/s", "100 m")
+freefall.meeting(v0_thrown="50 m/s", drop_height="100 m")
 # (<Quantity(2.0, 'second')>, <Quantity(80.38, 'meter')>)
 ```
 
@@ -244,7 +244,7 @@ freefall.meeting("50 m/s", "100 m")
 Local gravitational acceleration from a drop test from rest: `g = 2h/t²`.
 
 ```python
-freefall.local_g("1.80 m", "0.87 s")
+freefall.local_g(drop_height="1.80 m", fall_time="0.87 s")
 # <Quantity(4.756, 'meter / second^2')>
 ```
 
@@ -259,18 +259,17 @@ state comes from either `v0`/`x0`, or — for backward integration — a known
 velocity anchor `(t_ref, v_ref)`.
 
 ```python
-m = integration.from_acceleration("2.0 m/s^2", "0 m/s", "0 m")
+m = integration.from_acceleration(a="2.0 m/s^2", v0="0 m/s", x0="0 m")
 m.velocity_at("3.0 s")   # <Quantity(6.0, 'meter / second')>
 m.position_at("3.0 s")   # <Quantity(9.0, 'meter')>
 
-m = integration.from_acceleration(
-    [("1.0 m/s^2", "0 s", "1.0 s"), ("0.5 m/s^2", "1.0 s", "2.0 s")],
-    v0="0 m/s",
-)
+segments = [("1.0 m/s^2", "0 s", "1.0 s"), ("0.5 m/s^2", "1.0 s", "2.0 s")]
+m = integration.from_acceleration(a=segments, v0="0 m/s")
 m.position_at("2.0 s")   # <Quantity(1.75, 'meter')>
 
-# A car at rest at t = 10 s, driven backwards through the segments:
-m = integration.from_acceleration(segments, t_ref="10 s", v_ref="0 m/s")
+# The same segments, anchored backwards: the car is at rest at t = 2 s.
+m = integration.from_acceleration(a=segments, t_ref="2 s", v_ref="0 m/s")
+m.velocity_at("0 s")     # <Quantity(-1.5, 'meter / second')>
 ```
 
 ### integration.from_samples
@@ -282,8 +281,8 @@ samples give a velocity `v(t)` anchored at a known `(t_ref, v_ref)` point.
 
 ```python
 pos = integration.from_samples(
-    ["0 s", "2 s", "6 s", "10 s"],
-    ["0 m/s", "4 m/s", "4 m/s", "0 m/s"],
+    times=["0 s", "2 s", "6 s", "10 s"],
+    values=["0 m/s", "4 m/s", "4 m/s", "0 m/s"],
     x0="10.0 m",
 )
 pos("10 s")   # <Quantity(38.0, 'meter')>
@@ -341,6 +340,6 @@ another ball is dropped from 100 m above the ground. Where do they meet?
 ```python
 from physcripts.kinematics_1d import freefall
 
-t_meet, y_meet = freefall.meeting("50 m/s", "100 m")
+t_meet, y_meet = freefall.meeting(v0_thrown="50 m/s", drop_height="100 m")
 print(t_meet, y_meet)   # 2.00 s, 80.4 m
 ```
