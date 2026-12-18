@@ -77,7 +77,7 @@ def apex(v0, g=DEFAULT_G, start_height=Q_(0, "m")):
     return t_apex, h_max
 
 
-def meeting_height(v0_thrown, drop_height, g=DEFAULT_G):
+def meeting(v0_thrown, drop_height, g=DEFAULT_G):
     """Where a ball thrown upward from the ground meets a ball dropped from
     ``drop_height`` at the same instant.
 

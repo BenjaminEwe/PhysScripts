@@ -8,7 +8,7 @@ positive and counts every leg of the trip.
 from ..units import q
 
 
-def total_displacement(legs):
+def total(legs):
     """Total displacement from an iterable of individual displacements.
 
     Each leg is a signed :class:`pint.Quantity` of length; positive and
@@ -23,12 +23,12 @@ def total_displacement(legs):
     return total
 
 
-def displacement_magnitude(legs):
+def magnitude(legs):
     """Magnitude (absolute value) of the total displacement — always positive."""
-    return abs(total_displacement(legs))
+    return abs(total(legs))
 
 
-def distance_traveled(legs):
+def distance(legs):
     """Total distance traveled: the sum of the magnitudes of the legs."""
     legs = [q(leg) for leg in legs]
     if not legs:

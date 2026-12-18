@@ -15,7 +15,7 @@ def _elapsed_time(t_start, t_end):
     return dt
 
 
-def average_velocity(x_start, x_end, t_start, t_end):
+def velocity(x_start, x_end, t_start, t_end):
     """Average velocity over an interval: displacement / elapsed time.
 
     Signed; the sign gives the direction of motion.
@@ -24,7 +24,7 @@ def average_velocity(x_start, x_end, t_start, t_end):
     return (q(x_end) - q(x_start)) / dt
 
 
-def average_speed(distance, elapsed_time):
+def speed(distance, elapsed_time):
     """Average speed: distance traveled / elapsed time (always positive)."""
     dt = _elapsed_time(0, elapsed_time)
     d = abs(q(distance))
