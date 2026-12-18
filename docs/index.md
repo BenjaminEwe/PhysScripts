@@ -44,7 +44,8 @@ factors separated (`"2 m s"`); everything else (`m`, `km`, `cm`, `mm`, `hr`,
 
 `Measurement` additionally takes a single `"value ± uncertainty unit"` string
 (`Measurement("10.00 ± 0.10 m")`), with the trailing unit applying to both
-parts.
+parts. The ASCII separator `"+/-"` works in place of `"±"` — no special
+keyboard needed: `Measurement("10.00 +/- 0.10 m")`.
 
 ## Limitations and Assumptions
 

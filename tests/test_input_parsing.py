@@ -82,6 +82,11 @@ def test_measurement_accepts_strings():
     m2 = Measurement("10.00 ± 0.10 m")
     assert m2.value == Q_(10, "m")
     assert m2.uncertainty == Q_(0.1, "m")
+    # The ASCII '+/-' (and '-/+') separator works in place of '±'.
+    for text in ("10.00 +/- 0.10 m", "10.00 -/+ 0.10 m", "10.00+/-0.10 m"):
+        m3 = Measurement(text)
+        assert m3.value == Q_(10, "m")
+        assert m3.uncertainty == Q_(0.1, "m")
 
 
 # ------------------------------------------------------- ambiguous / invalid ---
