@@ -167,3 +167,38 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
 * Collision questions whose numerical data exist only in an unreadable figure
   remain outside the executable tests; the general scalar/vector solvers cover
   the scriptable physics when the values are supplied.
+
+## Chapter 10 (Fixed-Axis Rotation) evaluation notes
+
+### Covered exam problems and OpenStax examples
+
+* 202506 Exam Q7 (centrifuge radius from 10000 rpm and 8500g) is covered in
+  `Tests/ch10_fixed_axis_rotation/03_relating_angular_and_translational.feature`.
+* 201705 English Exam Q8/Q9 (compound physical pendulum): the chapter-10
+  moment-of-inertia part is covered by the general `parallel_axis`, `compound`,
+  and rigid-body formulas. The figure-dependent attachment geometry and the
+  chapter-15 oscillation-period calculation are not new chapter-10 scenarios.
+* 201705 English Exam Q11/Q12 (bullet/cylinder rotational energy and torque):
+  the general rotational-energy and torque calculations are covered. The bullet
+  impact itself requires chapter-11 angular momentum, and the figure-dependent
+  angle reference/sign convention is not guessed.
+* OpenStax Examples 10.2, 10.4, 10.6, 10.7, 10.8, 10.9, and 10.16 provide the
+  bicycle-wheel, fishing-reel, propeller, centrifuge, washer, helicopter, and
+  merry-go-round scenarios in the chapter-10 feature files.
+
+### Not relevant for scripting / re-routed
+
+* 201705 English Exam Q8–Q12 and 10060 Fysik (PG) 20251222 Q9 depend on
+  figure-only geometry, force pairs, angle references, or sign conventions;
+  the general formulas are tested with explicit tabulated inputs instead.
+* 202412 Exam Q4 (finite-amplitude ruler period) belongs to chapter 15 and
+  requires an elliptic-integral period calculation, not the small-angle
+  fixed-axis formulas implemented here.
+* 202412 Exam Q20 (charged block on a string) belongs to electromagnetism and
+  circular dynamics; 202506 Exam Q10 has its numerical data only in a figure;
+  202506 Exam Q13 (rolling bowling ball) belongs to chapter 11 rolling motion.
+* Exam_Physics_(PF)_Summer_2024 Q12 (pulley curve options) is figure-dependent.
+  Its energy relation is covered generally by `work_power.work_from_energy`,
+  but no figure-specific curve or numerical answer is inferred.
+* Angular-momentum conservation questions, including the bullet impact and
+  disk-combining problems, are re-routed to OpenStax chapter 11.

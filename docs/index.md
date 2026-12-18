@@ -16,6 +16,8 @@ Documentation for each chapter is added as its features are implemented:
   work-energy theorem, and power.
 - [Linear Momentum and Collisions](linear_momentum.md) — momentum, impulse,
   collisions, center of mass, and rocket propulsion.
+- [Fixed-Axis Rotation](rotation.md) — rotational kinematics, moments of
+  inertia, torque, rotational dynamics, work, and power.
 
 ## Input Formats
 

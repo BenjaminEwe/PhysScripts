@@ -67,8 +67,16 @@ from physcripts.linear_momentum import collisions as lm_collisions
 from physcripts.linear_momentum import impulse as lm_impulse
 from physcripts.linear_momentum import momentum as lm_momentum
 from physcripts.linear_momentum import rocket as lm_rocket
+from physcripts.rotation import constant_acceleration as rot_constant_acceleration
+from physcripts.rotation import dynamics as rot_dynamics
+from physcripts.rotation import inertia as rot_inertia
+from physcripts.rotation import rotational_variables as rot_variables
+from physcripts.rotation import torque as rot_torque
+from physcripts.rotation import translational as rot_translational
+from physcripts.rotation import work_power as rot_work_power
 
 SUVAT_KEYS = ("x0", "x", "v0", "v", "a", "t")
+ROTATION_KEYS = ("theta0", "theta", "omega0", "omega", "alpha", "t")
 
 
 class Ctx:
@@ -1683,6 +1691,247 @@ def compute_rocket_acceleration(ctx):
     )
 
 
+# ------------------------------------- ch. 10 fixed-axis rotation ------------
+
+@when(parsers.re(r"^the angular displacement is computed$"))
+@catch
+def compute_angular_displacement(ctx):
+    ctx.result = rot_variables.angular_displacement(
+        ctx.vars["initial_angle"], ctx.vars["final_angle"]
+    )
+
+
+@when(parsers.re(r"^the average angular velocity is computed$"))
+@catch
+def compute_average_angular_velocity(ctx):
+    ctx.result = rot_variables.average_angular_velocity(
+        ctx.vars["initial_angle"], ctx.vars["final_angle"], ctx.vars["elapsed_time"]
+    )
+
+
+@when(parsers.re(r"^the average angular acceleration is computed$"))
+@catch
+def compute_average_angular_acceleration(ctx):
+    ctx.result = rot_variables.average_angular_acceleration(
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["final_angular_velocity"],
+        ctx.vars["elapsed_time"],
+    )
+
+
+@when(parsers.re(r"^the revolutions are computed$"))
+@catch
+def compute_revolutions(ctx):
+    ctx.result = rot_variables.revolutions(ctx.vars["angle"])
+
+
+@when(parsers.re(r"^the rotational motion is solved$"))
+@catch
+def solve_rotational_motion(ctx):
+    kwargs = {key: ctx.vars[key] for key in ROTATION_KEYS if key in ctx.vars}
+    _store_solution(ctx, rot_constant_acceleration.solve(**kwargs))
+
+
+@when(parsers.re(r"^all roots of the rotational motion are computed$"))
+@catch
+def solve_rotational_motion_all_roots(ctx):
+    kwargs = {key: ctx.vars[key] for key in ROTATION_KEYS if key in ctx.vars}
+    _store_solution(ctx, rot_constant_acceleration.solve(all_roots=True, **kwargs))
+
+
+@when(parsers.re(r"^the arc length is computed$"))
+@catch
+def compute_arc_length(ctx):
+    ctx.result = rot_translational.arc_length(ctx.vars["radius"], ctx.vars["angle"])
+
+
+@when(parsers.re(r"^the tangential speed is computed$"))
+@catch
+def compute_tangential_speed(ctx):
+    ctx.result = rot_translational.tangential_speed(
+        ctx.vars["radius"], ctx.vars["angular_velocity"]
+    )
+
+
+@when(parsers.re(r"^the total rotational acceleration is computed$"))
+@catch
+def compute_total_rotational_acceleration(ctx):
+    alpha = rot_variables.average_angular_acceleration(
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["final_angular_velocity"],
+        ctx.vars["elapsed_time"],
+    )
+    omega = ctx.vars["initial_angular_velocity"] + alpha * ctx.vars["evaluation_time"]
+    ctx.result = rot_translational.total_acceleration(
+        ctx.vars["radius"], omega, alpha
+    )
+
+
+@when(parsers.re(r"^the centrifuge radius is computed$"))
+@catch
+def compute_centrifuge_radius(ctx):
+    omega = k2d_circular.angular_velocity(
+        rotational_speed=ctx.vars["rotational_speed"]
+    )
+    ctx.result = rot_translational.radius_from_acceleration(
+        ctx.vars["centripetal_acceleration"], omega
+    )
+
+
+@when(parsers.re(r"^the particle moment of inertia is computed$"))
+@catch
+def compute_particle_moment_of_inertia(ctx):
+    ctx.result = rot_inertia.point_masses(ctx.vars["masses"], ctx.vars["distances"])
+
+
+@when(parsers.re(r"^the rotational kinetic energy is computed$"))
+@catch
+def compute_rotational_kinetic_energy(ctx):
+    ctx.result = rot_inertia.rotational_kinetic_energy(
+        ctx.vars["moment_of_inertia"], ctx.vars["angular_velocity"]
+    )
+
+
+@when(parsers.re(r"^the angular velocity from energy is computed$"))
+@catch
+def compute_angular_velocity_from_energy(ctx):
+    ctx.result = rot_inertia.angular_velocity_from_energy(
+        ctx.vars["moment_of_inertia"], ctx.vars["rotational_kinetic_energy"]
+    )
+
+
+@when(parsers.re(r"^the angular velocity after energy loss is computed$"))
+@catch
+def compute_angular_velocity_after_energy_loss(ctx):
+    ctx.result = rot_inertia.angular_velocity_after_energy_loss(
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["energy_lost"],
+    )
+
+
+@when(parsers.re(r"^the rod center moment of inertia is computed$"))
+@catch
+def compute_rod_center_inertia(ctx):
+    ctx.result = rot_inertia.rod_about_center(ctx.vars["mass"], ctx.vars["length"])
+
+
+@when(parsers.re(r"^the rod end moment of inertia is computed$"))
+@catch
+def compute_rod_end_inertia(ctx):
+    ctx.result = rot_inertia.rod_about_end(ctx.vars["mass"], ctx.vars["length"])
+
+
+@when(parsers.re(r"^the solid cylinder moment of inertia is computed$"))
+@catch
+def compute_solid_cylinder_inertia(ctx):
+    ctx.result = rot_inertia.solid_cylinder(ctx.vars["mass"], ctx.vars["radius"])
+
+
+@when(parsers.re(r"^the hollow cylinder moment of inertia is computed$"))
+@catch
+def compute_hollow_cylinder_inertia(ctx):
+    ctx.result = rot_inertia.hollow_cylinder(
+        ctx.vars["mass"], ctx.vars["inner_radius"], ctx.vars["outer_radius"]
+    )
+
+
+@when(parsers.re(r"^the solid sphere moment of inertia is computed$"))
+@catch
+def compute_solid_sphere_inertia(ctx):
+    ctx.result = rot_inertia.solid_sphere(ctx.vars["mass"], ctx.vars["radius"])
+
+
+@when(parsers.re(r"^the hollow sphere moment of inertia is computed$"))
+@catch
+def compute_hollow_sphere_inertia(ctx):
+    ctx.result = rot_inertia.hollow_sphere(ctx.vars["mass"], ctx.vars["radius"])
+
+
+@when(parsers.re(r"^the shifted moment of inertia is computed$"))
+@catch
+def compute_shifted_inertia(ctx):
+    ctx.result = rot_inertia.parallel_axis(
+        ctx.vars["moment_of_inertia"], ctx.vars["mass"], ctx.vars["distance"]
+    )
+
+
+@when(parsers.re(r"^the compound moment of inertia is computed$"))
+@catch
+def compute_compound_inertia(ctx):
+    ctx.result = rot_inertia.compound(ctx.vars["moments_of_inertia"])
+
+
+@when(parsers.re(r"^the torque magnitude is computed$"))
+@catch
+def compute_torque_magnitude(ctx):
+    ctx.result = rot_torque.magnitude(
+        ctx.vars["lever_arm"], ctx.vars["force"], ctx.vars["angle"]
+    )
+
+
+@when(parsers.re(r"^the vector torque is computed$"))
+@catch
+def compute_vector_torque(ctx):
+    ctx.result = rot_torque.vector(ctx.vars["position"], ctx.vars["force"])
+
+
+@when(parsers.re(r"^the net torque is computed$"))
+@catch
+def compute_net_torque(ctx):
+    ctx.result = rot_torque.net(ctx.vars["torques"])
+
+
+@when(parsers.re(r"^the rotational angular acceleration is computed$"))
+@catch
+def compute_rotational_angular_acceleration(ctx):
+    ctx.result = rot_dynamics.angular_acceleration(
+        ctx.vars["net_torque"], ctx.vars["moment_of_inertia"]
+    )
+
+
+@when(parsers.re(r"^the required torque is computed$"))
+@catch
+def compute_required_torque(ctx):
+    ctx.result = rot_dynamics.required_torque(
+        ctx.vars["moment_of_inertia"], ctx.vars["angular_acceleration"]
+    )
+
+
+@when(parsers.re(r"^the rotational work is computed$"))
+@catch
+def compute_rotational_work(ctx):
+    ctx.result = rot_work_power.work(
+        ctx.vars["torque"], ctx.vars["angular_displacement"]
+    )
+
+
+@when(parsers.re(r"^the rotational work from energy is computed$"))
+@catch
+def compute_rotational_work_from_energy(ctx):
+    ctx.result = rot_work_power.work_from_energy(
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["final_angular_velocity"],
+    )
+
+
+@when(parsers.re(r"^the rotational power is computed$"))
+@catch
+def compute_rotational_power(ctx):
+    ctx.result = rot_work_power.power(
+        ctx.vars["torque"], ctx.vars["angular_velocity"]
+    )
+
+
+@when(parsers.re(r"^the average rotational power is computed$"))
+@catch
+def compute_average_rotational_power(ctx):
+    ctx.result = rot_work_power.average_power(
+        ctx.vars["work"], ctx.vars["elapsed_time"]
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -1872,6 +2121,37 @@ _RESULT_KEYS = {
     "the rocket delta-v": lambda c: c.result,
     "the rocket delta-v with gravity": lambda c: c.result,
     "the rocket acceleration": lambda c: c.result,
+    # -- ch. 10 --
+    "the angular displacement": lambda c: (
+        c.result.displacement if hasattr(c.result, "displacement") else c.result
+    ),
+    "the average angular velocity": lambda c: c.result,
+    "the average angular acceleration": lambda c: c.result,
+    "the revolutions": lambda c: (
+        c.result.revolutions if hasattr(c.result, "revolutions") else c.result
+    ),
+    "the final angular velocity": lambda c: c.result.omega,
+    "the stopping time": lambda c: c.result.t,
+    "the rotational angular acceleration": lambda c: (
+        c.result.alpha if hasattr(c.result, "alpha") else c.result
+    ),
+    "the arc length": lambda c: c.result,
+    "the tangential speed": lambda c: c.result,
+    "the tangential magnitude": lambda c: c.result["tangential_magnitude"],
+    "the centripetal magnitude": lambda c: c.result["centripetal_magnitude"],
+    "the total acceleration magnitude": lambda c: c.result["magnitude"],
+    "the acceleration direction": lambda c: c.result["direction"],
+    "the centrifuge radius": lambda c: c.result,
+    "the moment of inertia": lambda c: c.result,
+    "the rotational kinetic energy": lambda c: c.result,
+    "the angular velocity from energy": lambda c: c.result,
+    "the final angular velocity after energy loss": lambda c: c.result,
+    "the torque magnitude": lambda c: c.result,
+    "the net torque": lambda c: c.result,
+    "the required torque": lambda c: c.result,
+    "the rotational work": lambda c: c.result,
+    "the rotational power": lambda c: c.result,
+    "the average rotational power": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
