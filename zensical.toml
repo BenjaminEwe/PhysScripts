@@ -19,6 +19,7 @@ nav = [
   { "Newton's Laws" = "newtons_laws.md" },
   { "Newton Applications" = "newton_applications.md" },
   { "Work and Kinetic Energy" = "work_energy.md" },
+  { "Linear Momentum and Collisions" = "linear_momentum.md" },
   { "Gravitation" = "gravitation.md" },
   { "Oscillations" = "oscillations.md" },
 ]

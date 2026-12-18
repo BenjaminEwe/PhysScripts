@@ -140,3 +140,30 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
   computation.
 * The gas-work and heat questions in the exam sets belong to University
   Physics 2 thermodynamics, not to this classical-mechanics chapter.
+
+## Chapter 9 (Linear Momentum and Collisions) evaluation notes
+
+### Covered exam problems
+
+* 201705 English Exam Q7 (fully inelastic collision energy ratio): the
+  equivalent calculation is covered by `collisions.perfectly_inelastic` and
+  `collisions.kinetic_energy` in `02_collisions.feature`.
+* 202506 Exam Q11 (spring-driven blocks separating from rest): covered by
+  `collisions.remaining_velocity` in the spring-driven-blocks scenario.
+* 202506 Exam Q12 (fusion kinetic-energy distribution): the underlying
+  two-body momentum/energy calculation is covered by
+  `collisions.explosion_from_energy`; the helium/neutron mass ratio and energy
+  release can be supplied directly.
+
+### Not relevant for scripting / re-routed
+
+* 201705 English Exam Q6 (compressed spring between two masses) is a conceptual
+  multiple-choice question rather than a numerical calculation. The underlying
+  equal-and-opposite momentum and kinetic-energy sharing relations are covered
+  by the chapter-9 momentum and energy helpers.
+* 201705 English Exam Q8 (bullet embedding in a rotating cylinder) requires
+  angular momentum and rotation, so it belongs to OpenStax chapters 10–11 rather
+  than this linear-momentum chapter.
+* Collision questions whose numerical data exist only in an unreadable figure
+  remain outside the executable tests; the general scalar/vector solvers cover
+  the scriptable physics when the values are supplied.

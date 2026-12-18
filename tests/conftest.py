@@ -62,6 +62,11 @@ from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
 from physcripts.work_energy import work as we_work
+from physcripts.linear_momentum import center_of_mass as lm_center_of_mass
+from physcripts.linear_momentum import collisions as lm_collisions
+from physcripts.linear_momentum import impulse as lm_impulse
+from physcripts.linear_momentum import momentum as lm_momentum
+from physcripts.linear_momentum import rocket as lm_rocket
 
 SUVAT_KEYS = ("x0", "x", "v0", "v", "a", "t")
 
@@ -101,7 +106,10 @@ def parse_value(text):
         body = text.strip("[]").strip()
         if not body:
             return []
-        return [q(part.strip()) for part in body.split(",")]
+        return [
+            None if part.strip().lower() in {"unknown", "none"} else q(part.strip())
+            for part in body.split(",")
+        ]
     if text.startswith("("):
         return tuple(q(part.strip()) for part in text.strip("()").split(","))
     if "±" in text or "+/-" in text or "-/+" in text:
@@ -170,6 +178,30 @@ def set_position_force_function(ctx, expr):
         return Q_(evaluate(q(position).to("m").magnitude), unit_text)
 
     ctx.vars["force_fn"] = force
+
+
+@given(parsers.re(r"^force\(t\) = (?P<expr>.+)$"))
+def set_time_force_function(ctx, expr):
+    """Define F(t) with t expressed numerically in seconds."""
+    expr_text, unit_text = expr.rsplit(" ", 1)
+    t = sp.Symbol("t")
+    expression = sp.sympify(expr_text.replace("^", "**"))
+    evaluate = sp.lambdify(t, expression, "math")
+
+    def force(time):
+        return Q_(evaluate(q(time).to("s").magnitude), unit_text)
+
+    ctx.vars["force_fn"] = force
+
+
+@given(parsers.re(r"^the initial velocity vectors (?P<items>.+)$"))
+def set_initial_velocity_vectors(ctx, items):
+    ctx.vars["initial_velocities"] = parse_tuples(items, 2)
+
+
+@given(parsers.re(r"^the position vectors (?P<items>.+)$"))
+def set_position_vectors(ctx, items):
+    ctx.vars["positions"] = parse_tuples(items, 2)
 
 
 @given(parsers.re(r"^the acceleration segments (?P<items>.+)$"))
@@ -1470,6 +1502,187 @@ def compute_work_from_constant_power(ctx):
     ctx.result = we_power.work(ctx.vars["power"], ctx.vars["elapsed_time"])
 
 
+# ------------------------------------- ch. 9 momentum and collisions ----
+
+@when(parsers.re(r"^the linear momentum is computed$"))
+@catch
+def compute_linear_momentum(ctx):
+    ctx.result = lm_momentum.momentum(ctx.vars["mass"], ctx.vars["velocity"])
+
+
+@when(parsers.re(r"^the total linear momentum is computed$"))
+@catch
+def compute_total_linear_momentum(ctx):
+    ctx.result = lm_momentum.total(ctx.vars["masses"], ctx.vars["velocities"])
+
+
+@when(parsers.re(r"^the momentum change is computed$"))
+@catch
+def compute_momentum_change(ctx):
+    ctx.result = lm_momentum.change(
+        ctx.vars["mass"], ctx.vars["initial_velocity"], ctx.vars["final_velocity"]
+    )
+
+
+@when(parsers.re(r"^the constant impulse is computed$"))
+@catch
+def compute_constant_impulse(ctx):
+    ctx.result = lm_impulse.constant(ctx.vars["force"], ctx.vars["elapsed_time"])
+
+
+@when(parsers.re(r"^the variable impulse is computed$"))
+@catch
+def compute_variable_impulse(ctx):
+    ctx.result = lm_impulse.variable(
+        ctx.vars["force_fn"], ctx.vars["initial_time"], ctx.vars["final_time"]
+    )
+
+
+@when(parsers.re(r"^the impulse from the momentum change is computed$"))
+@catch
+def compute_impulse_from_change(ctx):
+    ctx.result = lm_impulse.from_change(
+        ctx.vars["initial_momentum"], ctx.vars["final_momentum"]
+    )
+
+
+@when(parsers.re(r"^the average force from impulse is computed$"))
+@catch
+def compute_average_force(ctx):
+    ctx.result = lm_impulse.average_force(
+        ctx.vars["impulse"], ctx.vars["elapsed_time"]
+    )
+
+
+@when(parsers.re(r"^the average force from the momentum change is computed$"))
+@catch
+def compute_average_force_from_change(ctx):
+    ctx.result = lm_impulse.average_force_from_change(
+        ctx.vars["mass"],
+        ctx.vars["initial_velocity"],
+        ctx.vars["final_velocity"],
+        ctx.vars["elapsed_time"],
+    )
+
+
+@when(parsers.re(r"^the kinetic energy change is computed$"))
+@catch
+def compute_kinetic_energy_change(ctx):
+    ctx.result = lm_collisions.kinetic_energy_change(
+        ctx.vars["masses"],
+        ctx.vars["initial_velocities"],
+        ctx.vars["final_velocities"],
+    )
+
+
+@when(parsers.re(r"^the perfectly inelastic collision is solved$"))
+@catch
+def solve_perfectly_inelastic(ctx):
+    result = lm_collisions.perfectly_inelastic(
+        ctx.vars["masses"], ctx.vars["initial_velocities"]
+    )
+    ctx.result = result["velocity"]
+    ctx.energy_loss = result["kinetic_energy_loss"]
+
+
+@when(parsers.re(r"^the elastic one-dimensional collision is solved$"))
+@catch
+def solve_elastic_1d(ctx):
+    ctx.result = lm_collisions.elastic_1d(
+        ctx.vars["mass1"],
+        ctx.vars["mass2"],
+        ctx.vars["initial_velocity1"],
+        ctx.vars["initial_velocity2"],
+    )
+
+
+@when(parsers.re(r"^the two-body explosion is solved$"))
+@catch
+def solve_two_body_explosion(ctx):
+    result = lm_collisions.explosion_from_energy(
+        ctx.vars["masses"], ctx.vars["total_kinetic_energy"]
+    )
+    ctx.result = result["velocities"]
+    ctx.energy_pair = result["kinetic_energies"]
+
+
+@when(parsers.re(r"^the unknown final velocity is computed$"))
+@catch
+def compute_unknown_final_velocity(ctx):
+    ctx.result = lm_collisions.remaining_velocity(
+        ctx.vars["masses"],
+        ctx.vars["initial_velocities"],
+        ctx.vars["final_masses"],
+        ctx.vars["final_velocities"],
+    )
+
+
+@when(parsers.re(r"^the center of mass position is computed$"))
+@catch
+def compute_center_of_mass_position(ctx):
+    ctx.result = lm_center_of_mass.position(ctx.vars["masses"], ctx.vars["positions"])
+
+
+@when(parsers.re(r"^the center of mass velocity is computed$"))
+@catch
+def compute_center_of_mass_velocity(ctx):
+    ctx.result = lm_center_of_mass.velocity(ctx.vars["masses"], ctx.vars["velocities"])
+
+
+@when(parsers.re(r"^the center of mass acceleration is computed$"))
+@catch
+def compute_center_of_mass_acceleration(ctx):
+    ctx.result = lm_center_of_mass.acceleration(
+        ctx.vars["net_force"], ctx.vars["masses"]
+    )
+
+
+@when(parsers.re(r"^the continuous center of mass position is computed$"))
+@catch
+def compute_continuous_center_of_mass(ctx):
+    ctx.result = lm_center_of_mass.continuous_position(
+        ctx.vars["density"], ctx.vars["initial_position"], ctx.vars["final_position"]
+    )
+
+
+@when(parsers.re(r"^the rocket thrust is computed$"))
+@catch
+def compute_rocket_thrust(ctx):
+    ctx.result = lm_rocket.thrust(ctx.vars["mass_flow_rate"], ctx.vars["exhaust_speed"])
+
+
+@when(parsers.re(r"^the rocket delta-v is computed$"))
+@catch
+def compute_rocket_delta_v(ctx):
+    ctx.result = lm_rocket.delta_v(
+        ctx.vars["initial_mass"], ctx.vars["final_mass"], ctx.vars["exhaust_speed"]
+    )
+
+
+@when(parsers.re(r"^the rocket delta-v with gravity is computed$"))
+@catch
+def compute_rocket_delta_v_gravity(ctx):
+    ctx.result = lm_rocket.delta_v_with_gravity(
+        ctx.vars["initial_mass"],
+        ctx.vars["final_mass"],
+        ctx.vars["exhaust_speed"],
+        ctx.vars["burn_time"],
+        ctx.vars.get("g", Q_(9.81, "m/s**2")),
+    )
+
+
+@when(parsers.re(r"^the rocket acceleration is computed$"))
+@catch
+def compute_rocket_acceleration(ctx):
+    ctx.result = lm_rocket.acceleration(
+        ctx.vars["initial_mass"],
+        ctx.vars["mass_flow_rate"],
+        ctx.vars["exhaust_speed"],
+        ctx.vars["t"],
+        ctx.vars["burn_time"],
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -1637,6 +1850,28 @@ _RESULT_KEYS = {
     "the average power": lambda c: c.result,
     "the instantaneous power": lambda c: c.result,
     "the work from constant power": lambda c: c.result,
+    # -- ch. 9 --
+    "the linear momentum": lambda c: c.result,
+    "the total linear momentum": lambda c: c.result,
+    "the momentum change": lambda c: c.result,
+    "the impulse": lambda c: c.result,
+    "the average force": lambda c: c.result,
+    "the common final velocity": lambda c: c.result,
+    "the kinetic energy loss": lambda c: c.energy_loss,
+    "the kinetic energy change": lambda c: c.result,
+    "the first final velocity": lambda c: c.result[0],
+    "the second final velocity": lambda c: c.result[1],
+    "the first kinetic energy": lambda c: c.energy_pair[0],
+    "the second kinetic energy": lambda c: c.energy_pair[1],
+    "the unknown final velocity": lambda c: c.result,
+    "the center of mass position": lambda c: c.result,
+    "the center of mass velocity": lambda c: c.result,
+    "the center of mass acceleration": lambda c: c.result,
+    "the continuous center of mass position": lambda c: c.result,
+    "the rocket thrust": lambda c: c.result,
+    "the rocket delta-v": lambda c: c.result,
+    "the rocket delta-v with gravity": lambda c: c.result,
+    "the rocket acceleration": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -1731,6 +1966,15 @@ def check_solution_times(ctx, items):
     for got, want in zip(times, expected):
         _assert_close(got, want, approx=True)
     assert len(times) == len(expected)
+
+
+@then(parsers.re(
+    r"^the (?P<what>common final velocity|center of mass position|center of mass acceleration) "
+    r"(?P<comp>[xy]) component is (?P<val>.+)$"
+))
+def check_named_vector_component(ctx, what, comp, val):
+    idx = {"x": 0, "y": 1}[comp]
+    _assert_close(ctx.result[idx], q(val), approx=False)
 
 
 @then(parsers.re(r"^the (?P<comp>[xyz]) component is (?P<val>.+)$"))
