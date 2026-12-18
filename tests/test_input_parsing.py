@@ -64,12 +64,12 @@ def test_public_functions_accept_strings():
     )
     sol = freefall.apex("15 m/s", g="9.81 m/s^2")
     assert sol[1] == Q_(15.0**2 / (2 * 9.81), "m")
-    assert average.average_velocity("30 m", "10m", "2 s", "7s") == Q_(-4, "m/s")
-    assert displacement.total_displacement(["2.0 m", "-4.0 m"]) == Q_(-2, "m")
+    assert average.velocity("30 m", "10m", "2 s", "7s") == Q_(-4, "m/s")
+    assert displacement.total(["2.0 m", "-4.0 m"]) == Q_(-2, "m")
 
 
 def test_returned_callables_accept_strings():
-    motion = integration.motion_from_constant_acceleration("2 m/s^2", "5 m/s", "10 m")
+    motion = integration.from_acceleration("2 m/s^2", "5 m/s", "10 m")
     assert motion.v("3 s") == Q_(11, "m/s")
     assert motion.x("3s") == Q_(34, "m")
 

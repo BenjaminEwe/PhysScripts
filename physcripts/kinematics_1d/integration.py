@@ -1,9 +1,18 @@
 """Finding velocity and displacement from acceleration (ch. 3.6).
 
-Acceleration may be supplied as a constant, as piecewise-constant segments, or
-as tabulated samples (trapezoidal integration with linear interpolation).
-Initial conditions (``v0``, ``x0`` — or a reference point for backward
-integration) are required; missing ones raise
+Two entry points cover all the chapter's cases:
+
+* :func:`from_acceleration` builds a :class:`Motion` (``v(t)`` and ``x(t)``
+  callables) from a constant acceleration or piecewise-constant
+  ``(a, t_start, t_end)`` segments, given either initial conditions
+  (``v0``, ``x0``) or a known velocity anchor ``(t_ref, v_ref)`` for backward
+  integration.
+* :func:`from_samples` builds a callable from tabulated samples: velocity
+  samples give ``x(t)`` (trapezoidal, linear interpolation — the scripted
+  version of reading a v–t graph), acceleration samples give ``v(t)`` anchored
+  at a known point.
+
+Missing initial conditions or anchors raise
 :class:`~physcripts.errors.InsufficientDataError`.
 """
 
@@ -30,22 +39,11 @@ class Motion:
         return self.x(t)
 
 
-def _require_initial_conditions(v0, x0):
-    missing = [name for name, val in (("v0", v0), ("x0", x0)) if val is None]
-    if missing:
-        raise InsufficientDataError(
-            "integrating acceleration requires initial conditions; missing: "
-            + ", ".join(missing)
-        )
+def _is_segments(a):
+    return isinstance(a, (list, tuple))
 
 
-def motion_from_constant_acceleration(a, v0, x0=Q_(0, "m")):
-    """Motion under constant acceleration: v(t) = v0 + a t, x(t) = x0 + v0 t + a t^2/2."""
-    _require_initial_conditions(v0, x0)
-    a_q = q(a)
-    v0_q = q(v0)
-    x0_q = q(x0)
-
+def _motion_from_constant(a_q, v0_q, x0_q):
     def v(t):
         return v0_q + a_q * q(t).to("s")
 
@@ -56,18 +54,7 @@ def motion_from_constant_acceleration(a, v0, x0=Q_(0, "m")):
     return Motion(v=v, x=x)
 
 
-def motion_from_acceleration_segments(segments, v0, x0=Q_(0, "m")):
-    """Motion under piecewise-constant acceleration.
-
-    ``segments`` is a list of ``(a, t_start, t_end)`` with contiguous,
-    non-overlapping, increasing time intervals. Evaluating outside the covered
-    time range raises :class:`PhyscriptsError`.
-    """
-    _require_initial_conditions(v0, x0)
-    v0_q = q(v0)
-    x0_q = q(x0)
-    segs = _normalized_segments(segments)
-
+def _motion_from_segments(segs, v0_q, x0_q):
     def _locate(t_s):
         for i, (a_s, ts_start, ts_end) in enumerate(segs):
             if ts_start <= t_s <= ts_end:
@@ -110,27 +97,112 @@ def motion_from_acceleration_segments(segments, v0, x0=Q_(0, "m")):
     return Motion(v=v, x=x)
 
 
-def velocity_from_acceleration_segments(segments, t_ref, v_ref):
-    """Velocity under piecewise-constant acceleration, anchored at a known
-    ``(t_ref, v_ref)`` point (useful for backward integration, e.g. a body at
-    rest at a known final time).
+def _require(x0):
+    return q(x0) if x0 is not None else Q_(0, "m")
 
-    Returns a velocity callable ``v(t)``.
+
+def from_acceleration(a, v0=None, x0=None, *, t_ref=None, v_ref=None):
+    """Motion from a given acceleration, as a :class:`Motion` with ``v(t)``
+    and ``x(t)`` callables.
+
+    ``a`` is either a constant acceleration Quantity or a list of contiguous
+    ``(a, t_start, t_end)`` segments. The initial state comes from either
+
+    * ``v0`` (and ``x0``, defaulting to 0 m) — forward integration, or
+    * an anchor ``t_ref``/``v_ref`` where the velocity is known — which also
+      allows backward integration (e.g. a body at rest at a known final time);
+      ``x0`` still defaults to 0 m.
+
+    Giving both ``v0`` and an anchor raises :class:`PhyscriptsError`.
     """
-    segs = _normalized_segments(segments)
-    t_ref_s = q(t_ref).to("s").magnitude
-    if t_ref_s < segs[0][1] - 1e-9 or t_ref_s > segs[-1][2] + 1e-9:
-        raise PhyscriptsError("reference time lies outside the covered time range")
-    v0_s = q(v_ref).to("m/s").magnitude
-    for a_s, ts, te in segs:
-        if t_ref_s <= te:
-            v0_s -= a_s * (t_ref_s - ts)
-            break
-        v0_s -= a_s * (te - ts)
-    motion = motion_from_acceleration_segments(
-        segments, Q_(v0_s, "m/s"), Q_(0, "m")
+    anchored = t_ref is not None or v_ref is not None
+    if anchored and (t_ref is None or v_ref is None):
+        raise PhyscriptsError(
+            "anchoring requires both t_ref and v_ref"
+        )
+    if anchored and v0 is not None:
+        raise PhyscriptsError(
+            "give either initial conditions (v0) or an anchor (t_ref, v_ref), "
+            "not both"
+        )
+    x0_q = _require(x0)
+
+    if _is_segments(a):
+        segs = _normalized_segments(a)
+        if anchored:
+            t_ref_s = q(t_ref).to("s").magnitude
+            if t_ref_s < segs[0][1] - 1e-9 or t_ref_s > segs[-1][2] + 1e-9:
+                raise PhyscriptsError(
+                    "reference time lies outside the covered time range"
+                )
+            v0_s = q(v_ref).to("m/s").magnitude
+            for a_s, ts, te in segs:
+                if t_ref_s <= te:
+                    v0_s -= a_s * (t_ref_s - ts)
+                    break
+                v0_s -= a_s * (te - ts)
+            v0_q = Q_(v0_s, "m/s")
+        else:
+            _require_v0(v0)
+            v0_q = q(v0)
+        return _motion_from_segments(segs, v0_q, x0_q)
+
+    a_q = q(a)
+    if anchored:
+        v0_q = q(v_ref) - a_q * q(t_ref).to("s")
+    else:
+        _require_v0(v0)
+        v0_q = q(v0)
+    return _motion_from_constant(a_q, v0_q, x0_q)
+
+
+def from_samples(times, values, x0=None, *, t_ref=None, v_ref=None):
+    """Callable from tabulated samples, dispatched on the sample dimension.
+
+    * velocity samples (``[length]/[time]``): returns a position callable
+      ``x(t)`` — trapezoidal integration with linear interpolation between
+      samples; ``x0`` defaults to 0 m.
+    * acceleration samples (``[length]/[time]**2``): returns a velocity
+      callable ``v(t)``, anchored at the known point ``(t_ref, v_ref)``
+      (useful for backward integration, e.g. a car at rest at a known final
+      time).
+
+    Evaluating outside the sampled range raises :class:`PhyscriptsError`.
+    """
+    if not len(values):
+        raise PhyscriptsError("at least one sample is required")
+    first = q(values[0])
+    if first.check("[length]/[time]"):
+        if t_ref is not None or v_ref is not None:
+            raise PhyscriptsError(
+                "an anchor (t_ref, v_ref) only applies to acceleration samples"
+            )
+        return _position_from_velocity_samples(times, values, _require(x0))
+    if first.check("[length]/[time]**2"):
+        if x0 is not None:
+            raise PhyscriptsError(
+                "x0 only applies to velocity samples; integrating acceleration "
+                "samples needs an anchor (t_ref, v_ref) instead"
+            )
+        if t_ref is None or v_ref is None:
+            raise InsufficientDataError(
+                "integrating acceleration samples requires a known velocity "
+                "anchor; missing: t_ref, v_ref"
+            )
+        return _velocity_from_acceleration_samples(
+            times, values, q(t_ref), q(v_ref)
+        )
+    raise PhyscriptsError(
+        f"samples must be velocities or accelerations, got units {first.units}"
     )
-    return motion.v
+
+
+def _require_v0(v0):
+    if v0 is None:
+        raise InsufficientDataError(
+            "integrating acceleration requires the initial velocity v0 "
+            "(or a known velocity anchor t_ref/v_ref)"
+        )
 
 
 def _normalized_segments(segments):
@@ -156,16 +228,7 @@ def _normalized_segments(segments):
     return norm
 
 
-def position_from_velocity_samples(times, velocities, x0=Q_(0, "m")):
-    """Position by integrating tabulated velocity samples.
-
-    ``times`` and ``velocities`` are equally meaningful iterables of Quantities
-    (strictly increasing times); the velocity is interpolated linearly between
-    samples and the integral is trapezoidal. Returns a position callable
-    ``x(t)``; evaluating outside the sampled range raises
-    :class:`PhyscriptsError`.
-    """
-    x0_q = q(x0)
+def _position_from_velocity_samples(times, velocities, x0_q):
     pts = _sorted_points(times, velocities)
     cum = [0.0]
     for (t1, v1), (t2, v2) in zip(pts, pts[1:]):
@@ -191,17 +254,10 @@ def position_from_velocity_samples(times, velocities, x0=Q_(0, "m")):
     return x
 
 
-def velocity_from_acceleration_samples(times, accelerations, t_ref, v_ref):
-    """Velocity by integrating tabulated acceleration samples, anchored at a
-    known ``(t_ref, v_ref)`` point (useful for backward integration, e.g. a
-    body at rest at a known final time).
-
-    Returns a velocity callable ``v(t)``; evaluating outside the sampled range
-    raises :class:`PhyscriptsError`.
-    """
+def _velocity_from_acceleration_samples(times, accelerations, t_ref_q, v_ref_q):
     pts = _sorted_points(times, accelerations)
-    t_ref_s = q(t_ref).to("s").magnitude
-    v_ref_s = q(v_ref).to("m/s").magnitude
+    t_ref_s = t_ref_q.to("s").magnitude
+    v_ref_s = v_ref_q.to("m/s").magnitude
     if t_ref_s < pts[0][0] - 1e-9 or t_ref_s > pts[-1][0] + 1e-9:
         raise PhyscriptsError("reference time lies outside the sampled range")
 

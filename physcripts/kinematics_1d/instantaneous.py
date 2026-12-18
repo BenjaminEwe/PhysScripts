@@ -4,12 +4,21 @@ Derivatives are computed numerically on unit-aware callables (a function that
 takes a time Quantity and returns a position/velocity Quantity). Two
 central-difference estimates with different step sizes must agree, otherwise a
 :class:`~physcripts.errors.NonDifferentiableError` is raised — no answer is
-better than a wrong answer.
+better than a wrong answer. :func:`derivative` is the general engine;
+:func:`velocity` and :func:`acceleration` are its named, documented uses.
 """
 
 
 from ..errors import NonDifferentiableError
 from ..units import Q_, q, ureg
+
+
+def _central_diff(f, t, h_s):
+    """(f(t+h) - f(t-h)) / 2h as a plain number, in f's output unit per s."""
+    h = Q_(h_s, "s")
+    # f returns values in a fixed unit, so the quotient magnitude is in
+    # (that unit)/s directly.
+    return ((f(t + h) - f(t - h)) / (2 * h)).magnitude
 
 
 def _derivative(f, t, tol=1e-4):
@@ -26,14 +35,57 @@ def _derivative(f, t, tol=1e-4):
     return d2
 
 
-def _central_diff(f, t, h_s):
-    h = Q_(h_s, "s")
-    # f returns values in a fixed unit, so the quotient magnitude is in
-    # (that unit)/s directly.
-    return ((f(t + h) - f(t - h)) / (2 * h)).magnitude
+def _validated_callable(f):
+    """Check that f is a unit-aware callable t (Quantity) -> Quantity."""
+    try:
+        probe = f(Q_(1.0, "s"))
+    except Exception as exc:  # pragma: no cover - diagnostic path
+        raise TypeError("f must be callable with a time Quantity") from exc
+    if not hasattr(probe, "units"):
+        raise TypeError("f must return a pint Quantity")
+    return f
 
 
-def fn_from_expression(expr_with_unit):
+def derivative(f, t, tol=1e-4):
+    """Unit-aware derivative ``df/dt`` of a callable ``f(t)`` at time ``t``.
+
+    ``f`` takes a time Quantity (or a string like ``"2 s"``) and returns a
+    Quantity; the result carries the units of ``f``'s output divided by
+    seconds. :func:`velocity` and :func:`acceleration` are the named uses.
+    """
+    f = _validated_callable(f)
+    t_q = q(t).to("s")
+    h = Q_(1e-5 * (1.0 + abs(t_q.magnitude)), "s")
+    units = ((f(t_q + h) - f(t_q - h)) / (2 * h)).units
+    d = _derivative(f, t_q, tol)
+    return Q_(d, units)
+
+
+def velocity(position, t):
+    """Instantaneous velocity: dx/dt evaluated at time ``t``.
+
+    ``position`` is a callable taking a time Quantity and returning a position
+    Quantity. Returns a velocity Quantity with the position's units divided by
+    seconds.
+    """
+    return derivative(position, t)
+
+
+def acceleration(velocity, t):
+    """Instantaneous acceleration: dv/dt evaluated at time ``t``.
+
+    ``velocity`` is a callable taking a time Quantity and returning a velocity
+    Quantity.
+    """
+    return derivative(velocity, t)
+
+
+def speed(velocity):
+    """Speed: the magnitude of the velocity (always positive)."""
+    return abs(q(velocity))
+
+
+def from_expression(expr_with_unit):
     """Turn a string like ``'5.0*t^2 m'`` into a unit-aware callable ``f(t)``.
 
     The expression is parsed with sympy (``^`` is accepted for powers); the
@@ -48,47 +100,6 @@ def fn_from_expression(expr_with_unit):
     lam = sp.lambdify(t, expr, "math")
 
     def f(t_q):
-        return Q_(lam(Q_(t_q).to("s").magnitude), unit_text)
+        return Q_(lam(q(t_q).to("s").magnitude), unit_text)
 
     return f
-
-
-def _validated_callable(f):
-    """Check that f is a unit-aware callable t (Quantity) -> Quantity."""
-    try:
-        probe = f(Q_(1.0, "s"))
-    except Exception as exc:  # pragma: no cover - diagnostic path
-        raise TypeError("f must be callable with a time Quantity") from exc
-    if not hasattr(probe, "units"):
-        raise TypeError("f must return a pint Quantity")
-    return f
-
-
-def instantaneous_velocity(position, t):
-    """Instantaneous velocity: dx/dt evaluated at time ``t``.
-
-    ``position`` is a callable taking a time Quantity and returning a position
-    Quantity. Returns a velocity Quantity with the position's units divided by
-    seconds.
-    """
-    _validated_callable(position)
-    pos_units = position(Q_(0.0, "s")).units
-    d = _derivative(lambda tq: Q_(position(tq).to(pos_units).magnitude, pos_units), t)
-    return Q_(d, pos_units / ureg.s)
-
-
-def instantaneous_acceleration(velocity, t):
-    """Instantaneous acceleration: dv/dt evaluated at time ``t``.
-
-    ``velocity`` is a callable taking a time Quantity and returning a velocity
-    Quantity.
-    """
-    _validated_callable(velocity)
-    vel_units = velocity(Q_(0.0, "s")).units
-    d = _derivative(lambda tq: Q_(velocity(tq).to(vel_units).magnitude, vel_units), t)
-    return Q_(d, vel_units / ureg.s)
-
-
-def speed(velocity):
-    """Speed: the magnitude of the velocity (always positive)."""
-    return abs(q(velocity))

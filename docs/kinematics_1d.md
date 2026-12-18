@@ -3,51 +3,50 @@
 `physcripts.kinematics_1d` solves one-dimensional kinematics problems from
 OpenStax University Physics vol. 1, chapter 3: displacement, average and
 instantaneous velocity and acceleration, motion with constant acceleration,
-free fall, and integration of acceleration. All functions work on
-[Pint](https://pint.readthedocs.io/) quantities, so every input carries a unit
-(`m`, `s`, `km/h`, …) and every result comes back with one.
+free fall, and integration of acceleration. Every result comes back as a
+[Pint](https://pint.readthedocs.io/) quantity with a unit.
+
+Inputs carry their unit in the value itself: pass strings like `"2 m"`,
+`"45m"`, `"220 km/h"` or `"2 minute"` (see
+[Input Formats](index.md#input-formats)). Pint `Quantity` objects and plain
+numbers are also accepted everywhere. Ambiguous compact units (`"2ms"`,
+`"2min"`) are rejected with `UnitParseError` rather than guessed at.
 
 ```python
-from physcripts import Q_
 from physcripts.kinematics_1d import average, displacement, freefall, instantaneous, integration, relative, suvat
 ```
 
-Besides `Quantity` objects, every unit-carrying argument also accepts strings
-like `"2 m"`, `"45m"`, `"220 km/h"` or `"2 minute"` — see
-[Input Formats](index.md#input-formats). Ambiguous compact units (`"2ms"`,
-`"2min"`) are rejected with `UnitParseError` rather than guessed at.
-
 ## Available Commands
 
-### displacement.total_displacement
+### displacement.total
 
 Total (signed) displacement from a list of individual displacement legs.
 Positive and negative legs mix freely; the sign is the direction.
 
 ```python
-displacement.total_displacement([Q_(2.0, "m"), Q_(-4.0, "m")])
+displacement.total(["2.0 m", "-4.0 m"])
 # <Quantity(-2.0, 'meter')>
 ```
 
-### displacement.distance_traveled
+### displacement.distance
 
 Total distance traveled: the sum of the *magnitudes* of the legs. Always positive.
 
 ```python
-displacement.distance_traveled([Q_(2.0, "m"), Q_(-4.0, "m")])
+displacement.distance(["2.0 m", "-4.0 m"])
 # <Quantity(6.0, 'meter')>
 ```
 
-`displacement.displacement_magnitude(legs)` returns the magnitude of the total
+`displacement.magnitude(legs)` returns the magnitude of the total
 displacement (2.0 m above).
 
-### average.average_velocity
+### average.velocity
 
 Average velocity over an interval: (end position − start position) / elapsed
 time. Signed.
 
 ```python
-average.average_velocity(Q_(30.0, "m"), Q_(10.0, "m"), Q_(2.0, "s"), Q_(7.0, "s"))
+average.velocity("30 m", "10m", "2 s", "7s")
 # <Quantity(-4.0, 'meter / second')>
 ```
 
@@ -56,11 +55,11 @@ average.average_velocity(Q_(30.0, "m"), Q_(10.0, "m"), Q_(2.0, "s"), Q_(7.0, "s"
     mean of the endpoint velocities, `(v0 + v)/2`, is only valid for *constant*
     acceleration — do not use it as a shortcut in general.
 
-### average.average_speed
+### average.speed
 
 Distance traveled divided by elapsed time. Always positive.
 
-### relative.boat_speed_relative
+### relative.boat
 
 Speed of a boat relative to the water, given the current speed and the times
 needed to cover the same distance downstream and upstream:
@@ -68,32 +67,37 @@ needed to cover the same distance downstream and upstream:
     L/(v + v0) = t_down,   L/(v − v0) = t_up   ⟹   v = v0 (t_down + t_up)/(t_up − t_down)
 
 ```python
-relative.boat_speed_relative(Q_(2.0, "m/s"), Q_(3.0, "s"), Q_(6.0, "s"))
+relative.boat("2 m/s", "3 s", "6 s")
 # <Quantity(6.0, 'meter / second')>   # = 3 × current when t_up = 2 t_down
 ```
 
-### instantaneous.instantaneous_velocity
+### instantaneous.velocity
 
 Instantaneous velocity as dx/dt at a time, evaluated on a unit-aware callable
-`x(t)` (build one from an expression with `physcripts.kinematics_1d.instantaneous`
-helpers or your own function taking a time `Quantity` and returning a position
-`Quantity`).
+`x(t)` — build one from an expression with `instantaneous.from_expression`, or
+write your own function taking a time and returning a position.
 
 ```python
-from physcripts.kinematics_1d.instantaneous import fn_from_expression
-x = fn_from_expression("5.0*t^2 m")
-instantaneous.instantaneous_velocity(x, Q_(2.0, "s"))
+x = instantaneous.from_expression("5.0*t^2 m")
+instantaneous.velocity(x, "2 s")
 # <Quantity(20.0, 'meter / second')>
 ```
 
 ### instantaneous.speed
 
-The magnitude of a velocity: `speed(Q_(-12.0, "m/s"))` → `12.0 m/s`. The sign
-of a velocity result gives the direction of motion.
+The magnitude of a velocity: `speed("-12 m/s")` → `12.0 m/s`. The sign of a
+velocity result gives the direction of motion.
 
-### instantaneous.instantaneous_acceleration
+### instantaneous.acceleration
 
 Instantaneous acceleration as dv/dt at a time, on a unit-aware callable `v(t)`.
+
+### instantaneous.derivative
+
+The general engine behind `velocity` and `acceleration`: the unit-aware
+derivative `df/dt` of any callable `f(t)` whose output is a Quantity, with the
+units of `f`'s output divided by seconds. Use it directly for anything that is
+neither a position nor a velocity.
 
 !!! note
     Derivatives are checked with two step sizes; if the estimates disagree the
@@ -102,12 +106,12 @@ Instantaneous acceleration as dv/dt at a time, on a unit-aware callable `v(t)`.
 ### suvat.solve
 
 The constant-acceleration solver (ch. 3.4). Give any complete subset of
-`x0, x, v0, v, a, t` (as Quantities in any compatible units — `km/h`, `t`,
-`kN`, … are converted); `x0` defaults to 0 m. Every remaining unknown is
-returned in a `Solution` with `.displacement` and `.distance` properties.
+`x0, x, v0, v, a, t` (in any compatible units — `km/h`, `t`, `kN`, … are
+converted); `x0` defaults to 0 m. Every remaining unknown is returned in a
+`Solution` with `.displacement` and `.distance` properties.
 
 ```python
-sol = suvat.solve(v0=Q_(220, "km/h"), v=Q_(0, "m/s"), t=Q_(4.60, "s"))
+sol = suvat.solve(v0="220 km/h", v="0 m/s", t="4.60 s")
 sol.a             # <Quantity(-13.285024, 'meter / second^2')>
 sol.displacement  # <Quantity(140.55556, 'meter')>
 ```
@@ -116,7 +120,7 @@ When an equation of motion is quadratic in the unknown, a *list* of
 `Solution` objects is returned, one per root:
 
 ```python
-sols = suvat.solve(v0=Q_(10.0, "m/s"), a=Q_(-9.81, "m/s^2"), x=Q_(3.0, "m"))
+sols = suvat.solve(v0="10.0 m/s", a="-9.81 m/s^2", x="3.0 m")
 [s.t for s in sols]   # [<Quantity(0.366, 'second')>, <Quantity(1.673, 'second')>]
 ```
 
@@ -132,9 +136,9 @@ Time when a body launched from `start_height` with initial velocity `v0`
 positive (physical) time; `all_roots=True` returns every mathematical root.
 
 ```python
-freefall.time_to_ground(Q_(1.60, "m"), Q_(4.20, "m/s"), Q_(9.82, "m/s^2"))
+freefall.time_to_ground("1.60 m", "4.20 m/s", "9.82 m/s^2")
 # <Quantity(1.141, 'second')>
-freefall.time_to_ground(Q_(1.60, "m"), Q_(4.20, "m/s"), Q_(9.82, "m/s^2"), all_roots=True)
+freefall.time_to_ground("1.6m", "4.2m/s", "9.82m/s^2", all_roots=True)
 # [<Quantity(-0.286, 'second')>, <Quantity(1.141, 'second')>]
 ```
 
@@ -148,17 +152,17 @@ Times at which a vertical throw reaches a given height. Raises
 `(time_to_apex, max_height)` for a vertical throw with `v0 > 0`.
 
 ```python
-freefall.apex(Q_(20.0, "m/s"))
+freefall.apex("20 m/s")
 # (<Quantity(2.039, 'second')>, <Quantity(20.387, 'meter')>)
 ```
 
-### freefall.meeting_height
+### freefall.meeting
 
 Where a ball thrown upward from the ground at `v0` meets a ball dropped from
 `drop_height` at the same instant. Returns `(meeting_time, meeting_height)`.
 
 ```python
-freefall.meeting_height(Q_(50, "m/s"), Q_(100, "m"))
+freefall.meeting("50 m/s", "100 m")
 # (<Quantity(2.0, 'second')>, <Quantity(80.38, 'meter')>)
 ```
 
@@ -167,54 +171,48 @@ freefall.meeting_height(Q_(50, "m/s"), Q_(100, "m"))
 Local gravitational acceleration from a drop test from rest: `g = 2h/t²`.
 
 ```python
-freefall.local_g(Q_(1.80, "m"), Q_(0.87, "s"))
+freefall.local_g("1.80 m", "0.87 s")
 # <Quantity(4.756, 'meter / second^2')>
 ```
 
-### integration.motion_from_constant_acceleration
+### integration.from_acceleration
 
-Builds `v(t)` and `x(t)` callables from `a`, `v0`, `x0` (the initial conditions
-are required).
-
-```python
-m = integration.motion_from_constant_acceleration(Q_(2.0, "m/s^2"), Q_(0, "m/s"), Q_(0, "m"))
-m.velocity_at(Q_(3.0, "s"))   # <Quantity(6.0, 'meter / second')>
-m.position_at(Q_(3.0, "s"))   # <Quantity(9.0, 'meter')>
-```
-
-### integration.motion_from_acceleration_segments
-
-Same, for piecewise-constant acceleration given as contiguous
-`(a, t_start, t_end)` segments.
+Builds `v(t)` and `x(t)` callables (a `Motion` with `.velocity_at(t)` and
+`.position_at(t)`) from an acceleration. The acceleration is either a constant
+Quantity or a list of contiguous `(a, t_start, t_end)` segments. The initial
+state comes from either `v0`/`x0`, or — for backward integration — a known
+velocity anchor `(t_ref, v_ref)`.
 
 ```python
-m = integration.motion_from_acceleration_segments(
-    [(Q_(1.0, "m/s^2"), Q_(0, "s"), Q_(1.0, "s")),
-     (Q_(0.5, "m/s^2"), Q_(1.0, "s"), Q_(2.0, "s"))],
-    v0=Q_(0, "m/s"), x0=Q_(0, "m"),
+m = integration.from_acceleration("2.0 m/s^2", "0 m/s", "0 m")
+m.velocity_at("3.0 s")   # <Quantity(6.0, 'meter / second')>
+m.position_at("3.0 s")   # <Quantity(9.0, 'meter')>
+
+m = integration.from_acceleration(
+    [("1.0 m/s^2", "0 s", "1.0 s"), ("0.5 m/s^2", "1.0 s", "2.0 s")],
+    v0="0 m/s",
 )
-m.position_at(Q_(2.0, "s"))   # <Quantity(1.75, 'meter')>
+m.position_at("2.0 s")   # <Quantity(1.75, 'meter')>
+
+# A car at rest at t = 10 s, driven backwards through the segments:
+m = integration.from_acceleration(segments, t_ref="10 s", v_ref="0 m/s")
 ```
 
-### integration.position_from_velocity_samples
+### integration.from_samples
 
-Position by trapezoidal integration of tabulated velocity samples (linear
-interpolation between samples) — the scripted version of reading a v–t graph.
+A callable from tabulated samples, dispatched on the sample dimension:
+velocity samples give a position `x(t)` (trapezoidal integration with linear
+interpolation — the scripted version of reading a v–t graph); acceleration
+samples give a velocity `v(t)` anchored at a known `(t_ref, v_ref)` point.
 
 ```python
-pos = integration.position_from_velocity_samples(
-    [Q_(0, "s"), Q_(2, "s"), Q_(6, "s"), Q_(10, "s")],
-    [Q_(0, "m/s"), Q_(4, "m/s"), Q_(4, "m/s"), Q_(0, "m/s")],
-    x0=Q_(10.0, "m"),
+pos = integration.from_samples(
+    ["0 s", "2 s", "6 s", "10 s"],
+    ["0 m/s", "4 m/s", "4 m/s", "0 m/s"],
+    x0="10.0 m",
 )
-pos(Q_(10, "s"))   # <Quantity(38.0, 'meter')>
+pos("10 s")   # <Quantity(38.0, 'meter')>
 ```
-
-### integration.velocity_from_acceleration_segments / velocity_from_acceleration_samples
-
-Velocity by integrating tabulated or piecewise-constant acceleration, anchored
-at a known `(t_ref, v_ref)` point — useful for backward integration, e.g. a
-car at rest at a known final time.
 
 ### Measurement
 
@@ -223,8 +221,8 @@ uncertainty and propagates it through arithmetic in quadrature:
 
 ```python
 from physcripts import Measurement
-L = Measurement(Q_(10.00, "m"), Q_(0.10, "m"))
-(L / Q_(2, "s")).mean(L / Q_(5, "s"))
+L = Measurement("10.00 +/- 0.10 m")
+(L / "2 s").mean(L / "5 s")
 # Measurement(3.5 m/s ± 0.027 m/s)
 ```
 
@@ -249,10 +247,9 @@ A car moving at 220 km/h brakes with constant acceleration and comes to rest
 ---
 
 ```python
-from physcripts import Q_
 from physcripts.kinematics_1d import suvat
 
-sol = suvat.solve(v0=Q_(220, "km/h"), v=Q_(0, "m/s"), t=Q_(4.60, "s"))
+sol = suvat.solve(v0="220 km/h", v="0 m/s", t="4.60 s")
 print(sol.a)            # -13.29 m/s^2
 print(sol.distance)     # 140.6 m ≈ 141 m
 ```
@@ -265,9 +262,8 @@ another ball is dropped from 100 m above the ground. Where do they meet?
 ---
 
 ```python
-from physcripts import Q_
 from physcripts.kinematics_1d import freefall
 
-t_meet, y_meet = freefall.meeting_height(Q_(50, "m/s"), Q_(100, "m"))
+t_meet, y_meet = freefall.meeting("50 m/s", "100 m")
 print(t_meet, y_meet)   # 2.00 s, 80.4 m
 ```
