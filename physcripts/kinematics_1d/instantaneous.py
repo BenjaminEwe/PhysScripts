@@ -9,11 +9,11 @@ better than a wrong answer.
 
 
 from ..errors import NonDifferentiableError
-from ..units import Q_, ureg
+from ..units import Q_, q, ureg
 
 
 def _derivative(f, t, tol=1e-4):
-    t = Q_(t).to("s")
+    t = q(t).to("s")
     ts = t.magnitude
     scale = 1.0 + abs(ts)
     d1 = _central_diff(f, t, 1e-5 * scale)
@@ -91,4 +91,4 @@ def instantaneous_acceleration(velocity, t):
 
 def speed(velocity):
     """Speed: the magnitude of the velocity (always positive)."""
-    return abs(Q_(velocity))
+    return abs(q(velocity))

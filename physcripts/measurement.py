@@ -10,22 +10,62 @@ Operations with exact numbers or plain Quantities treat those as uncertainty-fre
 from __future__ import annotations
 
 import math
+import re
 
-from .units import Q_
+from .errors import PhyscriptsError
+from .units import Q_, q
+
+
+_MEAS_STR_RE = re.compile(
+    r"^(?P<val>[^±]+?)\s*±\s*(?P<unc>[+-]?\d.*?)(?:\s+(?P<unit>\S+))?$"
+)
+
+
+def _split_measurement_string(text):
+    """Split ``'10.00 ± 0.10 m'`` into ``('10.00 m', '0.10 m')``.
+
+    The trailing unit applies to both the value and the uncertainty; a value
+    that already carries its own unit (``'10 m ± 0.1 m'``) is left as-is.
+    """
+    m = _MEAS_STR_RE.match(text.strip())
+    if not m:
+        raise PhyscriptsError(
+            f"cannot parse measurement {text!r}: expected 'value ± uncertainty unit'"
+        )
+    val, unc, unit = m.group("val").strip(), m.group("unc"), m.group("unit")
+    if unit and not re.search(r"[A-Za-z]", val):
+        val = f"{val} {unit}"
+    if unit:
+        unc = f"{unc} {unit}"
+    return val, unc
 
 
 def _as_quantity(x):
     if isinstance(x, Measurement):
         return x.value
-    return Q_(x)
+    return q(x)
 
 
 class Measurement:
-    """A physical quantity with an uncertainty, e.g. ``10.00 ± 0.10 m``."""
+    """A physical quantity with an uncertainty, e.g. ``10.00 ± 0.10 m``.
 
-    def __init__(self, value, uncertainty):
-        self.value = Q_(value)
-        self.uncertainty = abs(Q_(uncertainty))
+    Both parts accept anything :func:`physcripts.q` accepts — pint
+    Quantities, plain numbers, or strings like ``"10.0 m"``. As a shorthand,
+    a single string ``"10.00 ± 0.10 m"`` may be given as ``value`` with
+    ``uncertainty`` left out; the trailing unit then applies to both parts.
+    """
+
+    def __init__(self, value, uncertainty=None):
+        if uncertainty is None:
+            if isinstance(value, str) and "±" in value:
+                value, uncertainty = _split_measurement_string(value)
+            else:
+                raise PhyscriptsError(
+                    "Measurement requires an uncertainty, e.g. "
+                    "Measurement('10.0 m', '0.1 m') or Measurement('10.0 ± 0.1 m')"
+                )
+        self.value = q(value)
+        self.uncertainty = abs(q(uncertainty))
         # Same-dimensionality check (raises pint DimensionalityError if not).
         (self.value + self.uncertainty).to_base_units()
 

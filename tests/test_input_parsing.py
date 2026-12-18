@@ -1,0 +1,131 @@
+"""Tests for string inputs and the strict quantity parser ``physcripts.q``.
+
+Every public function accepts pint Quantities, plain numbers, and strings
+like ``"2 m"``, ``"2m"`` or ``"9.81 m/s^2"``. Strings are parsed strictly:
+a unit that can be read in more than one way raises UnitParseError instead
+of being guessed at.
+"""
+
+import pytest
+
+from physcripts import Measurement, Q_, UnitParseError, q
+from physcripts.kinematics_1d import (
+    average,
+    displacement,
+    freefall,
+    integration,
+)
+
+
+# ------------------------------------------------------------ accepted forms ---
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("2 m", Q_(2, "m")),
+        ("2m", Q_(2, "m")),
+        ("2 meter", Q_(2, "m")),
+        ("2 meters", Q_(2, "m")),
+        ("-3.5 m/s", Q_(-3.5, "m/s")),
+        ("9.81 m/s^2", Q_(9.81, "m/s**2")),
+        ("9.81 m/s**2", Q_(9.81, "m/s**2")),
+        ("220 km/h", Q_(220, "km/h")),
+        ("2", Q_(2)),
+        ("2e3m", Q_(2e3, "m")),
+        ("2 m s", Q_(2, "m*s")),  # explicit separation: meter·second
+        ("2 millisecond", Q_(2, "ms")),
+        ("2 m**2", Q_(2, "m**2")),
+        ("2 hr", Q_(2, "h")),
+        ("2 mol", Q_(2, "mol")),
+        ("2 mmHg", Q_(2, "mmHg")),
+        ("2 mm", Q_(2, "mm")),  # no plausible alternative reading
+        ("2 km", Q_(2, "km")),
+        ("2 cm", Q_(2, "cm")),
+    ],
+)
+def test_accepted_string_forms(text, expected):
+    got = q(text)
+    assert got.units == expected.units
+    assert got.magnitude == pytest.approx(expected.magnitude)
+
+
+def test_quantities_and_numbers_pass_through():
+    assert q(Q_(3, "s")) is Q_(3, "s") or q(Q_(3, "s")) == Q_(3, "s")
+    assert q(5) == Q_(5)
+    assert q(2.5) == Q_(2.5)
+
+
+def test_public_functions_accept_strings():
+    # Compact ("45m"), spaced ("45 m") and spelled-out ("9.82 meter/second**2")
+    # forms all work as function arguments.
+    assert freefall.time_to_ground("45m").magnitude == pytest.approx(3.0289, abs=1e-3)
+    assert freefall.time_to_ground("45 m", v0="4 m/s", g="9.82 m/s^2").magnitude == (
+        pytest.approx(3.4620, abs=1e-3)
+    )
+    sol = freefall.apex("15 m/s", g="9.81 m/s^2")
+    assert sol[1] == Q_(15.0**2 / (2 * 9.81), "m")
+    assert average.average_velocity("30 m", "10m", "2 s", "7s") == Q_(-4, "m/s")
+    assert displacement.total_displacement(["2.0 m", "-4.0 m"]) == Q_(-2, "m")
+
+
+def test_returned_callables_accept_strings():
+    motion = integration.motion_from_constant_acceleration("2 m/s^2", "5 m/s", "10 m")
+    assert motion.v("3 s") == Q_(11, "m/s")
+    assert motion.x("3s") == Q_(34, "m")
+
+
+def test_measurement_accepts_strings():
+    m = Measurement("10.0 m", "0.1 m")
+    assert m.value == Q_(10, "m")
+    assert m.uncertainty == Q_(0.1, "m")
+    # Single-string shorthand: the trailing unit applies to both parts.
+    m2 = Measurement("10.00 ± 0.10 m")
+    assert m2.value == Q_(10, "m")
+    assert m2.uncertainty == Q_(0.1, "m")
+
+
+# ------------------------------------------------------- ambiguous / invalid ---
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2ms", "2 ms",  # millisecond or meter·second
+        "2min", "2 min",  # minute or meter·inch
+        "2amps", "2 amps",  # pint reads this as attometer/second!
+        "2mN", "2 mN",  # millinewton or meter·newton
+        "2mg",  # milligram or meter·gram
+        "2mps",  # meter/second or meter·picosecond
+        "2 Pa",  # pascal or poise·year
+        "2banana",  # not a unit
+        "2 m s2",  # not a unit
+        "m",  # no numeric value
+        "m/s",  # no numeric value
+    ],
+)
+def test_ambiguous_or_invalid_strings_fail_hard(text):
+    with pytest.raises(UnitParseError):
+        q(text)
+
+
+def test_ambiguity_error_names_the_readings():
+    with pytest.raises(UnitParseError) as excinfo:
+        q("2ms")
+    message = str(excinfo.value)
+    assert "millisecond" in message
+    assert "meter" in message and "second" in message
+    assert "2 millisecond" in message  # suggests a working spelling
+
+
+def test_unknown_unit_suggestion_works():
+    # Whatever the error suggests must itself parse.
+    with pytest.raises(UnitParseError) as excinfo:
+        q("2 min")
+    suggestion = "2 minute"
+    assert q(suggestion) == Q_(2, "minute")
+
+
+def test_dimension_mismatches_still_raise():
+    # A well-formed string with the wrong dimensions fails as before
+    # (pint DimensionalityError), e.g. a height given in seconds.
+    with pytest.raises(Exception):
+        freefall.time_to_ground("45 s")

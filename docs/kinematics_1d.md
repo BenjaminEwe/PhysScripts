@@ -12,6 +12,11 @@ from physcripts import Q_
 from physcripts.kinematics_1d import average, displacement, freefall, instantaneous, integration, relative, suvat
 ```
 
+Besides `Quantity` objects, every unit-carrying argument also accepts strings
+like `"2 m"`, `"45m"`, `"220 km/h"` or `"2 minute"` — see
+[Input Formats](index.md#input-formats). Ambiguous compact units (`"2ms"`,
+`"2min"`) are rejected with `UnitParseError` rather than guessed at.
+
 ## Available Commands
 
 ### displacement.total_displacement
