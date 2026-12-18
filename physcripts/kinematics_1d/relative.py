@@ -10,7 +10,7 @@ from ..errors import PhyscriptsError
 from ..units import q
 
 
-def boat_speed_relative(current_speed, t_downstream, t_upstream):
+def boat(current_speed, t_downstream, t_upstream):
     """Speed of a boat relative to the water.
 
     Given the river current ``v0`` and the times ``t_d`` and ``t_u`` the boat
