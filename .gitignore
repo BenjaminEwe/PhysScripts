@@ -225,3 +225,10 @@ __marimo__/
 # Secrets / credentials
 .secrets/
 GithubPAT.txt
+
+# InputProblems binary source material: the large reference PDFs, the
+# formula booklet and the exam problem sets stay out of git (they remain
+# in history from PR #15). Text notes like Curriculum.md stay tracked.
+InputProblems/*.pdf
+InputProblems/*.docx
+InputProblems/ProblemSets/
