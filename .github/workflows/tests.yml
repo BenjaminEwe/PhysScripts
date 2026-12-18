@@ -18,6 +18,12 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
+      # This repository uses the SHA-256 object format; actions/checkout
+      # needs the workspace initialized with the same format, or fetching
+      # PR merge refs fails with "couldn't find remote ref".
+      - name: Prepare SHA-256 workspace
+        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
+
       - name: Check out repository
         uses: actions/checkout@v5
 
