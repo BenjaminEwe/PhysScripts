@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..errors import InsufficientDataError, PhyscriptsError
-from ..units import Q_, ureg
+from ..units import Q_, q, ureg
 
 
 @dataclass(frozen=True)
@@ -42,15 +42,15 @@ def _require_initial_conditions(v0, x0):
 def motion_from_constant_acceleration(a, v0, x0=Q_(0, "m")):
     """Motion under constant acceleration: v(t) = v0 + a t, x(t) = x0 + v0 t + a t^2/2."""
     _require_initial_conditions(v0, x0)
-    a_q = Q_(a)
-    v0_q = Q_(v0)
-    x0_q = Q_(x0)
+    a_q = q(a)
+    v0_q = q(v0)
+    x0_q = q(x0)
 
     def v(t):
-        return v0_q + a_q * Q_(t).to("s")
+        return v0_q + a_q * q(t).to("s")
 
     def x(t):
-        ts = Q_(t).to("s")
+        ts = q(t).to("s")
         return x0_q + v0_q * ts + a_q * ts**2 / 2
 
     return Motion(v=v, x=x)
@@ -64,8 +64,8 @@ def motion_from_acceleration_segments(segments, v0, x0=Q_(0, "m")):
     time range raises :class:`PhyscriptsError`.
     """
     _require_initial_conditions(v0, x0)
-    v0_q = Q_(v0)
-    x0_q = Q_(x0)
+    v0_q = q(v0)
+    x0_q = q(x0)
     segs = _normalized_segments(segments)
 
     def _locate(t_s):
@@ -100,11 +100,11 @@ def motion_from_acceleration_segments(segments, v0, x0=Q_(0, "m")):
         return val
 
     def v(t):
-        i, dt = _locate(Q_(t).to("s").magnitude)
+        i, dt = _locate(q(t).to("s").magnitude)
         return Q_(_cum(i, dt)[0], "m/s")
 
     def x(t):
-        i, dt = _locate(Q_(t).to("s").magnitude)
+        i, dt = _locate(q(t).to("s").magnitude)
         return Q_(x0_q.to("m").magnitude + _cum(i, dt)[1], "m")
 
     return Motion(v=v, x=x)
@@ -118,10 +118,10 @@ def velocity_from_acceleration_segments(segments, t_ref, v_ref):
     Returns a velocity callable ``v(t)``.
     """
     segs = _normalized_segments(segments)
-    t_ref_s = Q_(t_ref).to("s").magnitude
+    t_ref_s = q(t_ref).to("s").magnitude
     if t_ref_s < segs[0][1] - 1e-9 or t_ref_s > segs[-1][2] + 1e-9:
         raise PhyscriptsError("reference time lies outside the covered time range")
-    v0_s = Q_(v_ref).to("m/s").magnitude
+    v0_s = q(v_ref).to("m/s").magnitude
     for a_s, ts, te in segs:
         if t_ref_s <= te:
             v0_s -= a_s * (t_ref_s - ts)
@@ -138,9 +138,9 @@ def _normalized_segments(segments):
         raise PhyscriptsError("at least one acceleration segment is required")
     norm = []
     for a, t_start, t_end in segments:
-        a_s = Q_(a).to("m/s**2").magnitude
-        ts = Q_(t_start).to("s").magnitude
-        te = Q_(t_end).to("s").magnitude
+        a_s = q(a).to("m/s**2").magnitude
+        ts = q(t_start).to("s").magnitude
+        te = q(t_end).to("s").magnitude
         if te <= ts:
             raise PhyscriptsError(
                 f"segment end must be after its start; got [{ts}, {te}] s"
@@ -165,14 +165,14 @@ def position_from_velocity_samples(times, velocities, x0=Q_(0, "m")):
     ``x(t)``; evaluating outside the sampled range raises
     :class:`PhyscriptsError`.
     """
-    x0_q = Q_(x0)
+    x0_q = q(x0)
     pts = _sorted_points(times, velocities)
     cum = [0.0]
     for (t1, v1), (t2, v2) in zip(pts, pts[1:]):
         cum.append(cum[-1] + (v1 + v2) / 2 * (t2 - t1))
 
     def x(t):
-        ts = Q_(t).to("s").magnitude
+        ts = q(t).to("s").magnitude
         if ts < pts[0][0] - 1e-9 or ts > pts[-1][0] + 1e-9:
             raise PhyscriptsError(
                 f"t = {ts} s is outside the sampled range "
@@ -200,8 +200,8 @@ def velocity_from_acceleration_samples(times, accelerations, t_ref, v_ref):
     raises :class:`PhyscriptsError`.
     """
     pts = _sorted_points(times, accelerations)
-    t_ref_s = Q_(t_ref).to("s").magnitude
-    v_ref_s = Q_(v_ref).to("m/s").magnitude
+    t_ref_s = q(t_ref).to("s").magnitude
+    v_ref_s = q(v_ref).to("m/s").magnitude
     if t_ref_s < pts[0][0] - 1e-9 or t_ref_s > pts[-1][0] + 1e-9:
         raise PhyscriptsError("reference time lies outside the sampled range")
 
@@ -225,7 +225,7 @@ def velocity_from_acceleration_samples(times, accelerations, t_ref, v_ref):
     offset = v_ref_s - v_at_ref
 
     def v(t):
-        ts = Q_(t).to("s").magnitude
+        ts = q(t).to("s").magnitude
         if ts < pts[0][0] - 1e-9 or ts > pts[-1][0] + 1e-9:
             raise PhyscriptsError(
                 f"t = {ts} s is outside the sampled range "
@@ -242,7 +242,7 @@ def _sorted_points(times, values):
             "samples need at least two (time, value) pairs of equal length"
         )
     pts = sorted(
-        (Q_(t).to("s").magnitude, Q_(val).to_base_units().magnitude)
+        (q(t).to("s").magnitude, q(val).to_base_units().magnitude)
         for t, val in zip(times, values)
     )
     for (t1, _), (t2, _) in zip(pts, pts[1:]):
