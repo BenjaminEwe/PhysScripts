@@ -5,8 +5,8 @@ specs: each scenario describes inputs (with units), expected behaviour, and erro
 handling for one piece of functionality from the OpenStax University Physics curriculum
 (`InputProblems/Curriculum.md`).
 
-The implementation phase picks these up together with the corresponding GitHub issue
-(one issue per chapter feature set). Until pytest/pytest-bdd can be installed
+The implementation phase picks these up directly: the tests are the specification of
+what to build. Until pytest/pytest-bdd can be installed
 (see `AgentNotes.md`: `python3-pip`/`python3-venv` are missing and need sudo), these
 `.feature` files serve as the specification of record.
 
