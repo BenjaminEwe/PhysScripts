@@ -30,6 +30,13 @@ class UnreachableError(PhyscriptsError):
     apex of a free-fall trajectory)."""
 
 
+class UnitParseError(PhyscriptsError):
+    """A quantity given as a string could not be parsed into a Quantity,
+    either because the unit is unknown or because the unit string has more
+    than one possible reading (e.g. ``"2ms"``: millisecond or meter·second).
+    The message explains how to write the input unambiguously."""
+
+
 class NonDifferentiableError(PhyscriptsError):
     """A derivative was requested at a point where the supplied function does
     not appear to be differentiable."""
