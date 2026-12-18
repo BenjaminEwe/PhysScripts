@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 1:
 
-* 10 Fixed-Axis Rotation
 * 11 Angular Momentum
 
 OpenStax University Physics 2:
@@ -41,6 +40,7 @@ OpenStax University Physics 1:
 * 4 Motion in Two and Three Dimensions
 * 5 Newton's Laws of Motion
 * 6 Applications of Newton's Laws
+* 10 Fixed-Axis Rotation
 * 7 Work and Kinetic Energy
 * 9 Linear Momentum and Collisions
 * 13 Gravitation
