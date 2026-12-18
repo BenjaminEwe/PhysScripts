@@ -11,3 +11,10 @@ Notes for future agent runs: limitations, workarounds, and useful environment fa
 * **Commit signing:** commits and tags in this clone are signed with the SSH key at `~/.ssh/physscripts_signing` (repo-local config: `gpg.format=ssh`, `user.signingkey`, `commit.gpgsign=true`). The public key is registered as a *Signing Key* on the GitHub account. If the key file is ever deleted, signatures break — regenerate it and re-add to GitHub. Local `git log --show-signature` needs an `allowedSignersFile` to verify; verification on GitHub works regardless.
 * **Python environment (working since 2026-12-18):** `python3-venv`, `python3-pip` and `python3-dev` are installed (the earlier sudo gap is resolved). The project venv is at `.venv` (gitignored) with the package editable-installed (`pip install -e .`). Run tests with `.venv/bin/python -m pytest`. Installed: pint, sympy, numpy, pytest, pytest-bdd, matplotlib, zensical.
 * `pdftotext` (poppler-utils) works, but fails with GLIBCXX errors when run from the Vibe app shell; prefix with `env -u LD_LIBRARY_PATH` (e.g. `env -u LD_LIBRARY_PATH pdftotext in.pdf out.txt`). Exam PDFs are mostly vector figures: pdftotext recovers question text but not figures.
+
+## CI facts (updated 2026-12-18)
+
+* GitHub Actions run on every PR and push to `main`: `tests.yml` (pytest, Python 3.12–3.14) and `docs.yml` (strict Zensical build; deploys to Pages on `main`). See `GithubInstructions.md`.
+* The **SHA-256 object format** of this repo breaks `actions/checkout` on runners with "couldn't find remote ref" — the workflows set `GIT_DEFAULT_HASH=sha256` to work around it (actions/checkout#1843). Any new workflow using `actions/checkout` must set this too.
+* The `main` branch is protected by the `mainProtect` ruleset: PRs required (0 approvals, so self-merge works), the four CI checks must pass, branches must be up to date, and merge conversation threads must be resolved.
+* Enable native auto-merge when opening PRs: `gh pr merge --auto --merge` (repo setting "Allow auto-merge" is on).
