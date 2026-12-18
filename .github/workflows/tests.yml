@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# This repository uses the SHA-256 object format. actions/checkout wipes the
+# workspace and runs its own `git init`, which must default to SHA-256 or
+# fetching fails with "couldn't find remote ref" (actions/checkout#1843).
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   test:
     name: pytest (Python ${{ matrix.python-version }})
@@ -18,12 +24,6 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
-      # This repository uses the SHA-256 object format; actions/checkout
-      # needs the workspace initialized with the same format, or fetching
-      # PR merge refs fails with "couldn't find remote ref".
-      - name: Prepare SHA-256 workspace
-        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
-
       - name: Check out repository
         uses: actions/checkout@v5
 

@@ -19,17 +19,17 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# This repository uses the SHA-256 object format. actions/checkout wipes the
+# workspace and runs its own `git init`, which must default to SHA-256 or
+# fetching fails with "couldn't find remote ref" (actions/checkout#1843).
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   build:
     name: Build Zensical site
     runs-on: ubuntu-latest
     steps:
-      # This repository uses the SHA-256 object format; actions/checkout
-      # needs the workspace initialized with the same format, or fetching
-      # PR merge refs fails with "couldn't find remote ref".
-      - name: Prepare SHA-256 workspace
-        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
-
       - name: Check out repository
         uses: actions/checkout@v5
 
