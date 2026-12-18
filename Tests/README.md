@@ -6,9 +6,9 @@ handling for one piece of functionality from the OpenStax University Physics cur
 (`InputProblems/Curriculum.md`).
 
 The implementation phase picks these up directly: the tests are the specification of
-what to build. The chapter 3 features are executable via pytest-bdd — run
-`.venv/bin/python -m pytest` from the repo root (step definitions live in
-`tests/conftest.py`, bindings in `tests/test_ch03.py`).
+what to build. Until pytest/pytest-bdd can be installed
+(see `AgentNotes.md`: `python3-pip`/`python3-venv` are missing and need sudo), these
+`.feature` files serve as the specification of record.
 
 ## Layout
 
