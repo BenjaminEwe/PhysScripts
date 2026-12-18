@@ -20,6 +20,16 @@ _MEAS_STR_RE = re.compile(
     r"^(?P<val>[^±]+?)\s*±\s*(?P<unc>[+-]?\d.*?)(?:\s+(?P<unit>\S+))?$"
 )
 
+# ASCII spellings of the ± separator, e.g. "10.00 +/- 0.10 m".
+_PM_VARIANTS_RE = re.compile(r"\s*(?:\+/-|-/\+)\s*")
+
+
+def _normalize_pm(text):
+    """Replace ASCII '+/-' and '-/+' separators with '±'."""
+    if "±" in text:
+        return text
+    return _PM_VARIANTS_RE.sub("±", text, count=1)
+
 
 def _split_measurement_string(text):
     """Split ``'10.00 ± 0.10 m'`` into ``('10.00 m', '0.10 m')``.
@@ -27,10 +37,11 @@ def _split_measurement_string(text):
     The trailing unit applies to both the value and the uncertainty; a value
     that already carries its own unit (``'10 m ± 0.1 m'``) is left as-is.
     """
-    m = _MEAS_STR_RE.match(text.strip())
+    m = _MEAS_STR_RE.match(_normalize_pm(text).strip())
     if not m:
         raise PhyscriptsError(
-            f"cannot parse measurement {text!r}: expected 'value ± uncertainty unit'"
+            f"cannot parse measurement {text!r}: expected "
+            "'value ± uncertainty unit' ('±' or '+/-')"
         )
     val, unc, unit = m.group("val").strip(), m.group("unc"), m.group("unit")
     if unit and not re.search(r"[A-Za-z]", val):
@@ -53,11 +64,15 @@ class Measurement:
     Quantities, plain numbers, or strings like ``"10.0 m"``. As a shorthand,
     a single string ``"10.00 ± 0.10 m"`` may be given as ``value`` with
     ``uncertainty`` left out; the trailing unit then applies to both parts.
+    The ASCII separator ``"+/-"`` (or ``"-/+"``) works in place of ``"±"``:
+    ``Measurement("10.00 +/- 0.10 m")``.
     """
 
     def __init__(self, value, uncertainty=None):
         if uncertainty is None:
-            if isinstance(value, str) and "±" in value:
+            if isinstance(value, str) and (
+                "±" in value or "+/-" in value or "-/+" in value
+            ):
                 value, uncertainty = _split_measurement_string(value)
             else:
                 raise PhyscriptsError(
