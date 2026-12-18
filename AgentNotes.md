@@ -29,6 +29,9 @@ are written as MathJax (`$...$` inline, `$$ ... $$` display, via the enabled
 indented text; and every command documented under `## Available Commands`
 must have a runnable ```python example whose commented output was verified by
 actually running it — anything without one should be removed from the docs
-(docs cover user-facing features only). Commands are grouped under
+(docs cover user-facing features only). Examples name their arguments with
+explicit keyword assignments in the default parameter order
+(`foo(bar=x, baz=y)`); single self-evident arguments may stay positional.
+Commands are grouped under
 concept-level `## <Concept>` sections (never one long "Available Commands"
 list); the page template in `ZensicalGuidelines.md` shows the layout.
