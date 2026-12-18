@@ -2,7 +2,7 @@
 
 
 from ..errors import ZeroIntervalError
-from ..units import q
+from ..units import Q_, q
 
 
 def _elapsed_time(t_start, t_end):
@@ -26,7 +26,7 @@ def velocity(x_start, x_end, t_start, t_end):
 
 def speed(distance, elapsed_time):
     """Average speed: distance traveled / elapsed time (always positive)."""
-    dt = _elapsed_time(0, elapsed_time)
+    dt = _elapsed_time(Q_(0, "s"), elapsed_time)
     d = abs(q(distance))
     if d.magnitude == 0 and dt.magnitude == 0:
         raise ZeroIntervalError("elapsed time must be positive")
