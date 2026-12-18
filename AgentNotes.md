@@ -9,6 +9,7 @@ Notes for future agent runs: limitations, workarounds, and useful environment fa
 * `gh` (2.46.0), `curl`, `jq` are installed. `gh` can be used for PR/issue handling; authenticate with `GH_TOKEN=$(cat .secrets/github-pat.txt)` or `gh auth login` if needed.
 * Git identity is set locally (user `BenjaminEwe`, noreply email).
 * **Commit signing:** commits and tags in this clone are signed with the SSH key at `~/.ssh/physscripts_signing` (repo-local config: `gpg.format=ssh`, `user.signingkey`, `commit.gpgsign=true`). The public key is registered as a *Signing Key* on the GitHub account. If the key file is ever deleted, signatures break — regenerate it and re-add to GitHub. Local `git log --show-signature` needs an `allowedSignersFile` to verify; verification on GitHub works regardless.
+* **Sudo:** passwordless sudo is enabled for this user (`/etc/sudoers.d/agent`: `NOPASSWD: ALL`), so `sudo <cmd>` works directly from agent shells — no terminal/password prompt needed.
 * **Python environment (working since 2026-12-18):** `python3-venv`, `python3-pip` and `python3-dev` are installed (the earlier sudo gap is resolved). The project venv is at `.venv` (gitignored) with the package editable-installed (`pip install -e .`). Run tests with `.venv/bin/python -m pytest`. Installed: pint, sympy, numpy, pytest, pytest-bdd, matplotlib, zensical.
 * `pdftotext` (poppler-utils) works, but fails with GLIBCXX errors when run from the Vibe app shell; prefix with `env -u LD_LIBRARY_PATH` (e.g. `env -u LD_LIBRARY_PATH pdftotext in.pdf out.txt`). Exam PDFs are mostly vector figures: pdftotext recovers question text but not figures.
 
@@ -18,3 +19,16 @@ Notes for future agent runs: limitations, workarounds, and useful environment fa
 * The **SHA-256 object format** of this repo breaks `actions/checkout` on runners with "couldn't find remote ref" — the workflows set `GIT_DEFAULT_HASH=sha256` to work around it (actions/checkout#1843). Any new workflow using `actions/checkout` must set this too.
 * The `main` branch is protected by the `mainProtect` ruleset: PRs required (0 approvals, so self-merge works), the four CI checks must pass, branches must be up to date, and merge conversation threads must be resolved.
 * Enable native auto-merge when opening PRs: `gh pr merge --auto --merge` (repo setting "Allow auto-merge" is on).
+
+## Documentation style (added 2026-12-18)
+
+Follow `ZensicalGuidelines.md` — it now has a "Documentation style rules"
+section that every docs page must obey. Two hard rules added there: formulas
+are written as MathJax (`$...$` inline, `$$ ... $$` display, via the enabled
+`pymdownx.arithmatex`), never as pseudo-latex/ASCII inside code blocks or
+indented text; and every command documented under `## Available Commands`
+must have a runnable ```python example whose commented output was verified by
+actually running it — anything without one should be removed from the docs
+(docs cover user-facing features only). Commands are grouped under
+concept-level `## <Concept>` sections (never one long "Available Commands"
+list); the page template in `ZensicalGuidelines.md` shows the layout.
