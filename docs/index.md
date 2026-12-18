@@ -12,6 +12,8 @@ Documentation for each chapter is added as its features are implemented:
   velocity, acceleration, free fall, and the SUVAT equations.
 - [Applications of Newton's Laws](newton_applications.md) — connected systems,
   friction, centripetal force, drag, and terminal speed.
+- [Work and Kinetic Energy](work_energy.md) — work, kinetic energy, the
+  work-energy theorem, and power.
 
 ## Input Formats
 
