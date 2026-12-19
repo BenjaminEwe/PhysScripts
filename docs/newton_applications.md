@@ -202,7 +202,7 @@ raises `InconsistentDataError`.
 
 ### drag.terminal_speed
 
-Solve terminal equilibrium using $F_d=F_{\\mathrm{drag}}(v_t)$ and $F_d=mg$.
+Solve terminal equilibrium using $F_d=F_{\mathrm{drag}}(v_t)$ and $F_d=mg$.
 The result contains the complete terminal state, not just one isolated value.
 The gravitational acceleration defaults to 9.81 m/s² only when it cannot be
 inferred from the supplied data.

@@ -335,15 +335,15 @@ def solve_system(
 
     missing = [name for name in names if name not in given]
     minimum = max(0, len(names) - len(equations))
-    if infeasible:
-        raise UnreachableError(
-            "the equations have no physically feasible solution for the given data"
-            + _requirements_text(requirements)
-        )
     if contradicted:
         raise InconsistentDataError(
             "the given data are mutually inconsistent or do not determine "
             "a feasible solution" + _requirements_text(requirements)
+        )
+    if infeasible:
+        raise UnreachableError(
+            "the equations have no physically feasible solution for the given data"
+            + _requirements_text(requirements)
         )
     if underdetermined or len(given) < minimum:
         raise InsufficientDataError(

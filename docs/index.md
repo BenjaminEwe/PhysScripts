@@ -29,7 +29,9 @@ Functions that return several named values use `ResultTable`, a dictionary
 compatible container with attribute access (`result.value` or
 `result["value"]`) and an HTML table representation in Jupyter. The SUVAT and
 rotational `Solution` objects provide the same `as_dict()` and notebook HTML
-views.
+views. Unified solvers accept a sufficient subset of the input variables,
+infer the remaining values, and verify all supplied constraints; missing,
+contradictory, and physically impossible inputs have distinct errors.
 
 ## Input Formats
 
