@@ -17,35 +17,30 @@ from physcripts.temperature_heat import constants, expansion, heat, phase_change
 
 ## Temperature Scales
 
-### temperature.to_kelvin
+Absolute temperatures relate through $T(K) = T(°C) + 273.15$ and
+$T(°F) = \tfrac{9}{5}T(°C) + 32$. The `state` function parses any temperature
+string and returns a `TemperatureState` whose attributes give the value in
+each scale.
 
-Convert an absolute temperature to kelvin. Celsius and Fahrenheit inputs are
-interpreted as temperatures on their respective scales, not as intervals.
+### temperature.state
 
-```python
-temperature.to_kelvin(temperature='20 °C')
-# Quantity(293.15, "kelvin")
-```
-
-### temperature.from_kelvin
-
-Express an absolute temperature in kelvin, Celsius, or Fahrenheit. The `scale`
-argument accepts `K`, `C`, `F`, `Celsius`, `Fahrenheit`, `degC`, or `degF`.
+Parse a temperature string (kelvin, Celsius, Fahrenheit, or any scale Pint
+supports) and access the result via `.kelvin`, `.celsius`, or `.fahrenheit`.
+Invalid scales in the input or attribute access raise an error listing the
+valid options.
 
 ```python
-temperature.from_kelvin(temperature='293.15 K', scale='degC')
-# Quantity(20.0, "degree_Celsius")
+t = temperature.state("45 celsius")
+t.kelvin
+# Quantity(318.15, "kelvin")
+t.celsius
+# Quantity(45.0, "degree_Celsius")
+t.fahrenheit
+# Quantity(112.99999999999993, "degree_Fahrenheit")
 ```
 
-### temperature.convert
-
-Convert between kelvin, Celsius, and Fahrenheit:
-$T(K) = T(°C) + 273.15$ and $T(°F) = \tfrac{9}{5}T(°C) + 32$.
-
-```python
-temperature.convert(temperature='20 °C', target_scale='K')
-# Quantity(293.15, "kelvin")
-```
+The input scale is detected automatically; any Pint-compatible temperature
+unit works (e.g. `"293.15 K"`, `"68 °F"`, `"45 rankine"`).
 
 !!! warning
     Temperatures below absolute zero raise an error. Use

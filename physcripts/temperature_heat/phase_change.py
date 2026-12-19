@@ -3,7 +3,7 @@
 from ..errors import UnreachableError
 from ._validate import dimensionless, quantity
 from .heat import for_temperature_change
-from .temperature import to_kelvin
+from .temperature import state
 
 
 def for_phase_change(mass, latent_heat):
@@ -44,8 +44,8 @@ def time_to_freeze(
     latent = quantity(
         latent_heat_fusion, "J/kg", "latent_heat_fusion", positive=True
     )
-    initial = to_kelvin(initial_temperature)
-    freezing = to_kelvin(freezing_temperature)
+    initial = state(initial_temperature).kelvin
+    freezing = state(freezing_temperature).kelvin
     if initial.magnitude < freezing.magnitude:
         raise UnreachableError(
             "the initial temperature is below the freezing point; "

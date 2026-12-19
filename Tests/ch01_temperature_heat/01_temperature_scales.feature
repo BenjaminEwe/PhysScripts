@@ -19,6 +19,31 @@ Feature: Thermometers and temperature scales
     When the temperature is converted to celsius
     Then the converted temperature is approximately 20 °C
 
+  Scenario: Temperature state from Celsius accessed as kelvin
+    When the temperature state is created from "45 celsius"
+    And the temperature state is accessed as kelvin
+    Then the converted temperature is approximately 318.15 K
+
+  Scenario: Temperature state from Celsius accessed as fahrenheit
+    When the temperature state is created from "45 celsius"
+    And the temperature state is accessed as fahrenheit
+    Then the converted temperature is approximately 113 °F
+
+  Scenario: Temperature state from Kelvin accessed as Celsius
+    When the temperature state is created from "293.15 K"
+    And the temperature state is accessed as celsius
+    Then the converted temperature is approximately 20 °C
+
+  Scenario: Temperature state from Fahrenheit accessed as Kelvin
+    When the temperature state is created from "68 °F"
+    And the temperature state is accessed as kelvin
+    Then the converted temperature is approximately 293.15 K
+
+  Scenario: Fail hard on unknown attribute
+    When the temperature state is created from "45 celsius"
+    And the temperature state is accessed as rankine
+    Then an error is raised because the temperature scale is unknown
+
   Scenario: A Fahrenheit temperature difference in kelvin
     Given initial_temperature = 68 °F
     And final_temperature = 212 °F

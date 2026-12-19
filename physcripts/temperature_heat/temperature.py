@@ -4,36 +4,57 @@ Absolute temperatures may be supplied in kelvin, degrees Celsius, or degrees
 Fahrenheit. Internally they are converted to kelvin; this is important because
 Celsius and Fahrenheit have offsets. A difference, in contrast, is returned in
 kelvin and has the same magnitude in kelvin and degrees Celsius.
+
+The :func:`state` function parses a temperature string and returns a
+:class:`TemperatureState` that exposes the value in any supported scale via
+attribute access (``.kelvin``, ``.celsius``, ``.fahrenheit``).
 """
 
 from ..errors import PhyscriptsError, UnreachableError
 from ..units import q
 
-_SCALE_UNITS = {
-    "k": "K",
+# Attribute names exposed on TemperatureState, mapped to pint units.
+_STATE_SCALES = {
     "kelvin": "K",
-    "c": "degC",
-    "°c": "degC",
-    "degc": "degC",
     "celsius": "degC",
-    "degree_celsius": "degC",
-    "f": "degF",
-    "°f": "degF",
-    "degf": "degF",
     "fahrenheit": "degF",
-    "degree_fahrenheit": "degF",
 }
 
 
-def _scale_unit(scale):
-    if not isinstance(scale, str):
-        raise PhyscriptsError("target scale must be K, Celsius, or Fahrenheit")
-    try:
-        return _SCALE_UNITS[scale.strip().lower()]
-    except KeyError:
+class TemperatureState:
+    """An absolute temperature accessible in any supported scale.
+
+    Created by :func:`state`. Access the value via ``.kelvin``, ``.celsius``,
+    or ``.fahrenheit``. Any other attribute raises
+    :class:`~physcripts.errors.PhyscriptsError` listing the valid scales.
+    """
+
+    def __init__(self, kelvin):
+        self._kelvin = kelvin
+
+    @property
+    def kelvin(self):
+        """The temperature in kelvin."""
+        return self._kelvin
+
+    @property
+    def celsius(self):
+        """The temperature in degrees Celsius."""
+        return self._kelvin.to("degC")
+
+    @property
+    def fahrenheit(self):
+        """The temperature in degrees Fahrenheit."""
+        return self._kelvin.to("degF")
+
+    def __getattr__(self, name):
+        valid = ", ".join(_STATE_SCALES)
         raise PhyscriptsError(
-            f"unknown temperature scale {scale!r}; use K, Celsius, or Fahrenheit"
-        ) from None
+            f"unknown temperature scale {name!r}; valid scales: {valid}"
+        )
+
+    def __repr__(self):
+        return f"TemperatureState({self._kelvin:~P})"
 
 
 def _absolute_kelvin(value, name):
@@ -46,8 +67,9 @@ def _absolute_kelvin(value, name):
     try:
         result = result.to("K")
     except Exception as exc:
+        valid = ", ".join(_STATE_SCALES)
         raise PhyscriptsError(
-            f"{name} must be a temperature in K, °C, or °F, got {value!r}"
+            f"{name} must be an absolute temperature in {valid}, got {value!r}"
         ) from exc
     if result.magnitude < 0:
         raise UnreachableError(
@@ -56,29 +78,24 @@ def _absolute_kelvin(value, name):
     return result
 
 
-def to_kelvin(temperature):
-    """Convert an absolute temperature to kelvin.
+def state(value):
+    """Parse a temperature string and return a :class:`TemperatureState`.
 
-    Celsius and Fahrenheit inputs are interpreted as temperatures on their
-    respective scales, not as temperature intervals.
+    The input string must specify an absolute temperature in kelvin,
+    degrees Celsius, or degrees Fahrenheit (e.g. ``"20 °C"``, ``"293.15 K"``,
+    ``"68 °F"``). Access the result via ``.kelvin``, ``.celsius``, or
+    ``.fahrenheit``. Invalid scales in the input or attribute access raise
+    :class:`~physcripts.errors.PhyscriptsError` listing the valid options.
     """
-    return _absolute_kelvin(temperature, "temperature")
-
-
-def from_kelvin(temperature, scale="K"):
-    """Express an absolute temperature in ``scale`` (K, Celsius, or Fahrenheit)."""
-    value = _absolute_kelvin(temperature, "temperature")
-    return value.to(_scale_unit(scale))
-
-
-def convert(temperature, target_scale):
-    """Convert an absolute temperature between K, Celsius, and Fahrenheit."""
-    return from_kelvin(to_kelvin(temperature), target_scale)
+    kelvin = _absolute_kelvin(value, "temperature")
+    return TemperatureState(kelvin)
 
 
 def difference(final_temperature, initial_temperature):
     """Return ``final_temperature - initial_temperature`` as a quantity in K."""
-    return (to_kelvin(final_temperature) - to_kelvin(initial_temperature)).to("K")
+    final = _absolute_kelvin(final_temperature, "final_temperature")
+    initial = _absolute_kelvin(initial_temperature, "initial_temperature")
+    return (final - initial).to("K")
 
 
-__all__ = ["to_kelvin", "from_kelvin", "convert", "difference"]
+__all__ = ["TemperatureState", "state", "difference"]
