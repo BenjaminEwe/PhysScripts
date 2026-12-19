@@ -14,10 +14,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 # To Do
 
-OpenStax University Physics 1:
-
-* 11 Angular Momentum
-
 OpenStax University Physics 2:
 
 * 1 Temperature and Heat
@@ -41,6 +37,7 @@ OpenStax University Physics 1:
 * 5 Newton's Laws of Motion
 * 6 Applications of Newton's Laws
 * 10 Fixed-Axis Rotation
+* 11 Angular Momentum
 * 7 Work and Kinetic Energy
 * 9 Linear Momentum and Collisions
 * 13 Gravitation

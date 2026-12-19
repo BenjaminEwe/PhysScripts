@@ -22,6 +22,10 @@ from physcripts import (
     Q_,
     q,
 )
+from physcripts.angular_momentum import conservation as am_conservation
+from physcripts.angular_momentum import momentum as am_momentum
+from physcripts.angular_momentum import precession as am_precession
+from physcripts.angular_momentum import rolling as am_rolling
 from physcripts.gravitation import energy, kepler, newton, orbits, surface, tidal
 from physcripts.kinematics_1d import (
     average,
@@ -210,6 +214,11 @@ def set_initial_velocity_vectors(ctx, items):
 @given(parsers.re(r"^the position vectors (?P<items>.+)$"))
 def set_position_vectors(ctx, items):
     ctx.vars["positions"] = parse_tuples(items, 2)
+
+
+@given(parsers.re(r"^the linear momentum vectors (?P<items>.+)$"))
+def set_linear_momentum_vectors(ctx, items):
+    ctx.vars["linear_momenta"] = parse_tuples(items, 2)
 
 
 @given(parsers.re(r"^the acceleration segments (?P<items>.+)$"))
@@ -1932,6 +1941,262 @@ def compute_average_rotational_power(ctx):
     )
 
 
+# ------------------------------------- ch. 11 angular momentum ---------------
+
+@when(parsers.re(r"^the rolling center-of-mass velocity is computed$"))
+@catch
+def compute_rolling_center_of_mass_velocity(ctx):
+    ctx.result = am_rolling.center_of_mass_velocity(
+        ctx.vars["radius"], ctx.vars["angular_velocity"]
+    )
+
+
+@when(parsers.re(r"^the rolling angular velocity is computed$"))
+@catch
+def compute_rolling_angular_velocity(ctx):
+    ctx.result = am_rolling.angular_velocity_from_velocity(
+        ctx.vars["radius"], ctx.vars["center_of_mass_velocity"]
+    )
+
+
+@when(parsers.re(r"^the rolling center-of-mass acceleration is computed$"))
+@catch
+def compute_rolling_center_of_mass_acceleration(ctx):
+    ctx.result = am_rolling.center_of_mass_acceleration(
+        ctx.vars["radius"], ctx.vars["angular_acceleration"]
+    )
+
+
+@when(parsers.re(r"^the rolling center-of-mass displacement is computed$"))
+@catch
+def compute_rolling_center_of_mass_displacement(ctx):
+    ctx.result = am_rolling.center_of_mass_displacement(
+        ctx.vars["radius"], ctx.vars["angle"]
+    )
+
+
+@when(parsers.re(r"^the rolling kinetic energy is computed$"))
+@catch
+def compute_rolling_kinetic_energy(ctx):
+    ctx.result = am_rolling.kinetic_energy(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["center_of_mass_velocity"],
+    )
+
+
+@when(parsers.re(r"^the rolling speed from height is computed$"))
+@catch
+def compute_rolling_speed_from_height(ctx):
+    ctx.result = am_rolling.speed_from_height(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["height"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the rolling incline acceleration is computed$"))
+@catch
+def compute_rolling_incline_acceleration(ctx):
+    ctx.result = am_rolling.incline_acceleration(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["incline_angle"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the rolling static friction is computed$"))
+@catch
+def compute_rolling_static_friction(ctx):
+    ctx.result = am_rolling.static_friction(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["incline_angle"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the slipping incline accelerations are computed$"))
+@catch
+def compute_slipping_incline_accelerations(ctx):
+    ctx.result = am_rolling.slipping_incline_accelerations(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["incline_angle"],
+        ctx.vars["kinetic_coefficient"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the horizontal slipping accelerations are computed$"))
+@catch
+def compute_horizontal_slipping_accelerations(ctx):
+    ctx.result = am_rolling.horizontal_slipping_accelerations(
+        ctx.vars["mass"],
+        ctx.vars["radius"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["initial_velocity"],
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["kinetic_coefficient"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the particle angular momentum is computed$"))
+@catch
+def compute_particle_angular_momentum(ctx):
+    ctx.result = am_momentum.particle(
+        ctx.vars["position"], ctx.vars["linear_momentum"]
+    )
+
+
+@when(parsers.re(r"^the particle angular momentum from motion is computed$"))
+@catch
+def compute_particle_angular_momentum_from_motion(ctx):
+    ctx.result = am_momentum.from_motion(
+        ctx.vars["position"], ctx.vars["mass"], ctx.vars["velocity"]
+    )
+
+
+@when(parsers.re(r"^the particle angular momentum magnitude is computed$"))
+@catch
+def compute_particle_angular_momentum_magnitude(ctx):
+    ctx.result = am_momentum.magnitude(
+        ctx.vars["position"], ctx.vars["linear_momentum"], ctx.vars["angle"]
+    )
+
+
+@when(parsers.re(r"^the particle speed from angular momentum is computed$"))
+@catch
+def compute_particle_speed_from_angular_momentum(ctx):
+    ctx.result = am_momentum.speed_from_angular_momentum(
+        ctx.vars["mass"],
+        ctx.vars["lever_arm"],
+        ctx.vars["angular_momentum"],
+        angle_value=ctx.vars.get("angle", "90 degree"),
+    )
+
+
+@when(parsers.re(r"^the total particle angular momentum is computed$"))
+@catch
+def compute_total_particle_angular_momentum(ctx):
+    ctx.result = am_momentum.total(
+        ctx.vars["positions"], ctx.vars["linear_momenta"]
+    )
+
+
+@when(parsers.re(r"^the rigid-body angular momentum is computed$"))
+@catch
+def compute_rigid_body_angular_momentum(ctx):
+    ctx.result = am_momentum.rigid_body(
+        ctx.vars["moment_of_inertia"], ctx.vars["angular_velocity"]
+    )
+
+
+@when(parsers.re(r"^the average angular torque is computed$"))
+@catch
+def compute_average_angular_torque(ctx):
+    ctx.result = am_momentum.average_torque(
+        ctx.vars["initial_angular_momentum"],
+        ctx.vars["final_angular_momentum"],
+        ctx.vars["elapsed_time"],
+    )
+
+
+@when(parsers.re(r"^the conserved final angular velocity is computed$"))
+@catch
+def compute_conserved_final_angular_velocity(ctx):
+    ctx.result = am_conservation.final_angular_velocity(
+        ctx.vars["initial_moment_of_inertia"],
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["final_moment_of_inertia"],
+    )
+
+
+@when(parsers.re(r"^the conserved kinetic energy ratio is computed$"))
+@catch
+def compute_conserved_kinetic_energy_ratio(ctx):
+    ctx.result = am_conservation.kinetic_energy_ratio(
+        ctx.vars["initial_moment_of_inertia"], ctx.vars["final_moment_of_inertia"]
+    )
+
+
+@when(parsers.re(r"^the conserved kinetic energy lost fraction is computed$"))
+@catch
+def compute_conserved_kinetic_energy_lost_fraction(ctx):
+    ctx.result = am_conservation.kinetic_energy_lost_fraction(
+        ctx.vars["initial_moment_of_inertia"], ctx.vars["final_moment_of_inertia"]
+    )
+
+
+@when(parsers.re(r"^the angular velocity from angular momentum is computed$"))
+@catch
+def compute_angular_velocity_from_angular_momentum(ctx):
+    ctx.result = am_conservation.angular_velocity_from_angular_momentum(
+        ctx.vars["angular_momentum"], ctx.vars["final_moment_of_inertia"]
+    )
+
+
+@when(parsers.re(r"^the revolutions during the drop are computed$"))
+@catch
+def compute_revolutions_during_drop(ctx):
+    ctx.result = am_conservation.revolutions_during_drop(
+        ctx.vars["initial_moment_of_inertia"],
+        ctx.vars["initial_angular_velocity"],
+        ctx.vars["final_moment_of_inertia"],
+        ctx.vars["initial_height"],
+        ctx.vars["final_height"],
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the gravitational precession torque is computed$"))
+@catch
+def compute_gravitational_precession_torque(ctx):
+    ctx.result = am_precession.gravitational_torque(
+        ctx.vars["mass"],
+        ctx.vars["center_of_mass_distance"],
+        angle_value=ctx.vars.get("angle", "90 degree"),
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
+@when(parsers.re(r"^the precession angular velocity is computed$"))
+@catch
+def compute_precession_angular_velocity(ctx):
+    ctx.result = am_precession.angular_velocity(
+        ctx.vars["torque"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["spin_angular_velocity"],
+    )
+
+
+@when(parsers.re(r"^the precession period is computed$"))
+@catch
+def compute_precession_period(ctx):
+    ctx.result = am_precession.period(ctx.vars["precession_angular_velocity"])
+
+
+@when(parsers.re(r"^the gravitational precession angular velocity is computed$"))
+@catch
+def compute_gravitational_precession_angular_velocity(ctx):
+    ctx.result = am_precession.gravitational_angular_velocity(
+        ctx.vars["mass"],
+        ctx.vars["center_of_mass_distance"],
+        ctx.vars["moment_of_inertia"],
+        ctx.vars["spin_angular_velocity"],
+        angle_value=ctx.vars.get("angle", "90 degree"),
+        gravity=ctx.vars.get("gravity"),
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -2121,6 +2386,31 @@ _RESULT_KEYS = {
     "the rocket delta-v": lambda c: c.result,
     "the rocket delta-v with gravity": lambda c: c.result,
     "the rocket acceleration": lambda c: c.result,
+    # -- ch. 11 --
+    "the rolling center-of-mass velocity": lambda c: c.result,
+    "the rolling angular velocity": lambda c: c.result,
+    "the rolling center-of-mass acceleration": lambda c: c.result,
+    "the rolling center-of-mass displacement": lambda c: c.result,
+    "the rolling kinetic energy": lambda c: c.result,
+    "the rolling speed from height": lambda c: c.result,
+    "the rolling incline acceleration": lambda c: c.result,
+    "the rolling static friction": lambda c: c.result,
+    "the slipping linear acceleration": lambda c: c.result["linear"],
+    "the slipping angular acceleration": lambda c: c.result["angular"],
+    "the horizontal slipping linear acceleration": lambda c: c.result["linear"],
+    "the horizontal slipping angular acceleration": lambda c: c.result["angular"],
+    "the particle angular momentum magnitude": lambda c: c.result,
+    "the particle speed from angular momentum": lambda c: c.result,
+    "the rigid-body angular momentum": lambda c: c.result,
+    "the conserved final angular velocity": lambda c: c.result,
+    "the conserved kinetic energy ratio": lambda c: c.result,
+    "the conserved kinetic energy lost fraction": lambda c: c.result,
+    "the angular velocity from angular momentum": lambda c: c.result,
+    "the revolutions during the drop": lambda c: c.result,
+    "the gravitational precession torque": lambda c: c.result,
+    "the precession angular velocity": lambda c: c.result,
+    "the precession period": lambda c: c.result,
+    "the gravitational precession angular velocity": lambda c: c.result,
     # -- ch. 10 --
     "the angular displacement": lambda c: (
         c.result.displacement if hasattr(c.result, "displacement") else c.result
