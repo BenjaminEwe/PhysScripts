@@ -92,6 +92,9 @@ from physcripts.magnetic_forces import current_force as mf_current_force
 from physcripts.magnetic_forces import current_loop as mf_current_loop
 from physcripts.magnetic_forces import hall_effect as mf_hall_effect
 from physcripts.magnetic_forces import lorentz_force as mf_lorentz
+from physcripts.magnetic_sources import ampere_law as ms_ampere_law
+from physcripts.magnetic_sources import current_loop as ms_current_loop
+from physcripts.magnetic_sources import straight_wire as ms_straight_wire
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -2497,6 +2500,124 @@ def compute_drift_velocity(ctx):
     )
 
 
+# ------------------------------------- book 2, ch. 12 magnetic sources ------
+
+@when("the magnetic field from the straight wire is computed")
+@catch
+def compute_straight_wire_field(ctx):
+    ctx.result = ms_straight_wire.field(
+        current=ctx.vars["current"],
+        distance=ctx.vars["distance"],
+    )
+
+
+@when("the current in the straight wire is computed")
+@catch
+def compute_straight_wire_current(ctx):
+    ctx.result = ms_straight_wire.current_from_field(
+        field_magnitude=ctx.vars["field"],
+        distance=ctx.vars["distance"],
+    )
+
+
+@when("the distance from the straight wire is computed")
+@catch
+def compute_straight_wire_distance(ctx):
+    ctx.result = ms_straight_wire.distance_from_field(
+        field_magnitude=ctx.vars["field"],
+        current=ctx.vars["current"],
+    )
+
+
+@when("the magnetic field at the loop center is computed")
+@catch
+def compute_loop_center_field(ctx):
+    ctx.result = ms_current_loop.field_at_center(
+        current=ctx.vars["current"],
+        radius=ctx.vars["radius"],
+        turns=ctx.vars.get("turns", 1),
+    )
+
+
+@when("the magnetic field on the loop axis is computed")
+@catch
+def compute_loop_axis_field(ctx):
+    ctx.result = ms_current_loop.field_on_axis(
+        current=ctx.vars["current"],
+        radius=ctx.vars["radius"],
+        distance=ctx.vars["distance"],
+        turns=ctx.vars.get("turns", 1),
+    )
+
+
+@when("the loop current from center field is computed")
+@catch
+def compute_loop_current(ctx):
+    ctx.result = ms_current_loop.current_from_center_field(
+        field_magnitude=ctx.vars["field"],
+        radius=ctx.vars["radius"],
+        turns=ctx.vars.get("turns", 1),
+    )
+
+
+@when("the loop radius from center field is computed")
+@catch
+def compute_loop_radius(ctx):
+    ctx.result = ms_current_loop.radius_from_center_field(
+        field_magnitude=ctx.vars["field"],
+        current=ctx.vars["current"],
+        turns=ctx.vars.get("turns", 1),
+    )
+
+
+@when("the solenoid field is computed")
+@catch
+def compute_solenoid_field(ctx):
+    ctx.result = ms_ampere_law.solenoid_field(
+        current=ctx.vars["current"],
+        turns_per_length=ctx.vars["turns_per_length"],
+    )
+
+
+@when("the solenoid field from total turns is computed")
+@catch
+def compute_solenoid_field_total(ctx):
+    ctx.result = ms_ampere_law.solenoid_field_from_total(
+        current=ctx.vars["current"],
+        turns=ctx.vars["turns"],
+        length=ctx.vars["length"],
+    )
+
+
+@when("the solenoid current from field is computed")
+@catch
+def compute_solenoid_current(ctx):
+    ctx.result = ms_ampere_law.solenoid_current_from_field(
+        field_magnitude=ctx.vars["field"],
+        turns_per_length=ctx.vars["turns_per_length"],
+    )
+
+
+@when("the toroid field is computed")
+@catch
+def compute_toroid_field(ctx):
+    ctx.result = ms_ampere_law.toroid_field(
+        current=ctx.vars["current"],
+        turns=ctx.vars["turns"],
+        radius=ctx.vars["radius"],
+    )
+
+
+@when("the toroid current from field is computed")
+@catch
+def compute_toroid_current(ctx):
+    ctx.result = ms_ampere_law.toroid_current_from_field(
+        field_magnitude=ctx.vars["field"],
+        turns=ctx.vars["turns"],
+        radius=ctx.vars["radius"],
+    )
+
+
 # ------------------------------------------------- ch. 4 kinematics 2D/3D ---
 
 @when(parsers.re(r"^the displacement vector between the positions is computed$"))
@@ -4490,6 +4611,12 @@ _RESULT_KEYS = {
     "the Hall voltage": lambda c: c.result,
     "the carrier density": lambda c: c.result,
     "the drift velocity": lambda c: c.result,
+    # -- book 2, ch. 12 magnetic sources --
+    "the wire distance": lambda c: c.result,
+    "the loop current": lambda c: c.result,
+    "the loop radius": lambda c: c.result,
+    "the solenoid current": lambda c: c.result,
+    "the toroid current": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
