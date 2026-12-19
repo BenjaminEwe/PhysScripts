@@ -70,6 +70,9 @@ from physcripts.kinetic_theory import (
     molecular_mass,
     molecular_motion,
 )
+from physcripts.first_law import first_law as fl_first_law
+from physcripts.first_law import processes as fl_processes
+from physcripts.first_law import work as fl_work
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -1348,6 +1351,116 @@ def compute_cumulative_fraction(ctx):
         speed=ctx.vars["speed"],
         temperature=ctx.vars["temperature"],
         molar_mass=ctx.vars["molar_mass"],
+    )
+
+
+# ------------------------------------- book 2, ch. 3 first law -----------
+
+@when("the heat is computed")
+@catch
+def compute_heat(ctx):
+    ctx.result = fl_first_law.heat_for_change(
+        internal_energy_change=ctx.vars["internal_energy_change"],
+        work=ctx.vars["work"],
+    )
+
+
+@when("the work is computed")
+@catch
+def compute_work(ctx):
+    ctx.result = fl_first_law.work_for_change(
+        internal_energy_change=ctx.vars["internal_energy_change"],
+        heat=ctx.vars["heat"],
+    )
+
+
+@when("the internal energy change is computed")
+@catch
+def compute_internal_energy_change(ctx):
+    ctx.result = fl_first_law.internal_energy_change_from_heat_and_work(
+        heat=ctx.vars["heat"],
+        work=ctx.vars["work"],
+    )
+
+
+@when("the first law is solved")
+@catch
+def solve_first_law(ctx):
+    kwargs = {}
+    if "internal_energy_change" in ctx.vars:
+        kwargs["internal_energy_change"] = ctx.vars["internal_energy_change"]
+    if "heat" in ctx.vars:
+        kwargs["heat"] = ctx.vars["heat"]
+    if "work" in ctx.vars:
+        kwargs["work"] = ctx.vars["work"]
+    ctx.result = fl_first_law.solve(**kwargs)
+
+
+@when("the constant pressure work is computed")
+@catch
+def compute_constant_pressure_work(ctx):
+    ctx.result = fl_work.constant_pressure_work(
+        pressure=ctx.vars["pressure"],
+        initial_volume=ctx.vars["initial_volume"],
+        final_volume=ctx.vars["final_volume"],
+    )
+
+
+@when("the isothermal work is computed")
+@catch
+def compute_isothermal_work(ctx):
+    ctx.result = fl_work.isothermal_work(
+        n=ctx.vars["amount"],
+        temperature=ctx.vars["temperature"],
+        initial_volume=ctx.vars["initial_volume"],
+        final_volume=ctx.vars["final_volume"],
+    )
+
+
+@when("the isobaric process is analyzed")
+@catch
+def analyze_isobaric(ctx):
+    ctx.result = fl_processes.isobaric_process(
+        pressure=ctx.vars["pressure"],
+        initial_volume=ctx.vars["initial_volume"],
+        final_volume=ctx.vars["final_volume"],
+        amount=ctx.vars["amount"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+    )
+
+
+@when("the isochoric process is analyzed")
+@catch
+def analyze_isochoric(ctx):
+    ctx.result = fl_processes.isochoric_process(
+        pressure_initial=ctx.vars["pressure_initial"],
+        pressure_final=ctx.vars["pressure_final"],
+        amount=ctx.vars["amount"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+        initial_volume=ctx.vars["initial_volume"],
+    )
+
+
+@when("the isothermal process is analyzed")
+@catch
+def analyze_isothermal(ctx):
+    ctx.result = fl_processes.isothermal_process(
+        amount=ctx.vars["amount"],
+        temperature=ctx.vars["temperature"],
+        initial_volume=ctx.vars["initial_volume"],
+        final_volume=ctx.vars["final_volume"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+    )
+
+
+@when("the adiabatic process is analyzed")
+@catch
+def analyze_adiabatic(ctx):
+    ctx.result = fl_processes.adiabatic_process(
+        amount=ctx.vars["amount"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+        initial_temperature=ctx.vars["initial_temperature"],
+        final_temperature=ctx.vars["final_temperature"],
     )
 
 
@@ -3043,6 +3156,27 @@ _RESULT_KEYS = {
     "the rotational work": lambda c: c.result,
     "the rotational power": lambda c: c.result,
     "the average rotational power": lambda c: c.result,
+    # -- book 2, ch. 3 first law --
+    "the heat": lambda c: (
+        c.result["heat"]
+        if isinstance(c.result, dict) and "heat" in c.result
+        else c.result
+    ),
+    "the work": lambda c: (
+        c.result["work"]
+        if isinstance(c.result, dict) and "work" in c.result
+        else c.result
+    ),
+    "the internal energy change": lambda c: (
+        c.result["internal_energy_change"]
+        if isinstance(c.result, dict) and "internal_energy_change" in c.result
+        else c.result
+    ),
+    "the temperature change": lambda c: (
+        c.result["temperature_change"]
+        if isinstance(c.result, dict) and "temperature_change" in c.result
+        else c.result
+    ),
 }
 
 _GENERIC_THEN = parsers.re(
