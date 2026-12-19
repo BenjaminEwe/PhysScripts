@@ -30,7 +30,9 @@ $$pV = nRT = Nk_BT.$$
 
 Solve from any sufficient subset of `pressure`, `volume`, `temperature`,
 `amount`, and `molecules`. The returned `ResultTable` contains the complete
-state; supplied extra values are checked for consistency.
+state; individual values can be accessed via attribute (`result.amount`) or
+dictionary (`result["amount"]`) access. Supplied extra values are checked
+for consistency.
 
 ```python
 ideal_gas.solve(
@@ -41,46 +43,6 @@ ideal_gas.solve(
 # Quantity(0.9999258563859831, "mole")
 ```
 
-### ideal_gas.amount
-
-Return the amount of gas in moles from $n=pV/(RT)$.
-
-```python
-ideal_gas.amount(
-    pressure="1 standard_atmosphere",
-    volume="22.4 L",
-    temperature="273 K",
-)
-# Quantity(0.9999258563859831, "mole")
-```
-
-### ideal_gas.molecule_count
-
-Return the dimensionless molecule count from $N=pV/(k_BT)$.
-
-```python
-ideal_gas.molecule_count(
-    pressure="1 standard_atmosphere",
-    volume="500 milliliter",
-    temperature="273 K",
-)
-# Quantity(1.3441281823035626e+22, "dimensionless")
-```
-
-### ideal_gas.pressure
-
-Return pressure from volume, absolute temperature, and either `amount` or
-`molecules`.
-
-```python
-ideal_gas.pressure(
-    volume="1 m**3",
-    temperature="300 K",
-    amount="1 mol",
-)
-# Quantity(2494.33878544597, "pascal")
-```
-
 ### Van der Waals Gas
 
 The van der Waals equation adds molecular attraction $a$ and excluded volume
@@ -89,21 +51,17 @@ $b$:
 $$(p + a n^2/V^2)(V - nb) = nRT.$$
 
 `ideal_gas.van_der_waals_solve` can infer pressure, volume, or temperature and
-rejects solutions with $V \leq nb$.
-
-### ideal_gas.van_der_waals_pressure
-
-Return van der Waals pressure from the other state variables and both
-constants.
+rejects solutions with $V \leq nb$. Individual values can be accessed via
+attribute or dictionary access on the returned table.
 
 ```python
-ideal_gas.van_der_waals_pressure(
+ideal_gas.van_der_waals_solve(
     volume="1 L",
     temperature="300 K",
     amount="1 mol",
     a="0.137 Pa*m^6/mol^2",
     b="3.86e-5 m^3/mol",
-)
+).pressure
 # Quantity(2457485.942839578, "pascal")
 ```
 
