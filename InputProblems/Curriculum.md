@@ -18,7 +18,6 @@ Note parenthesis restrict whcich sub-chapters we actually care about. Omit the s
 
 OpenStax University Physics 2:
 
-* 11 Magnetic Forces and Fields (11.1–11.7)
 * 12 Sources of Magnetic Fields (12.1–12.4, 12.6–12.7)
 * 13 Electromagnetic Induction (13.1–13.4)
 
@@ -34,6 +33,7 @@ OpenStax University Physics 2:
 * 7 Electric Potential
 * 9 Current and Resistance
 * 10 Direct-Current Circuits (10.1)
+* 11 Magnetic Forces and Fields (11.1–11.7)
 
 Other:
 

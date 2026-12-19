@@ -88,6 +88,10 @@ from physcripts.current_resistance import ohms_law as cr_ohms_law
 from physcripts.current_resistance import power as cr_power
 from physcripts.current_resistance import resistance as cr_resistance
 from physcripts.direct_current import emf as dc_emf
+from physcripts.magnetic_forces import current_force as mf_current_force
+from physcripts.magnetic_forces import current_loop as mf_current_loop
+from physcripts.magnetic_forces import hall_effect as mf_hall_effect
+from physcripts.magnetic_forces import lorentz_force as mf_lorentz
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -2314,6 +2318,185 @@ def solve_battery_circuit(ctx):
     ctx.result = dc_emf.solve(**kwargs)
 
 
+# ------------------------------------- book 2, ch. 11 magnetic forces --------
+
+@when("the magnetic force on the moving charge is computed")
+@catch
+def compute_lorentz_force(ctx):
+    ctx.result = mf_lorentz.force(
+        charge=ctx.vars["charge"],
+        speed=ctx.vars["speed"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the radius of the circular path is computed")
+@catch
+def compute_circular_radius(ctx):
+    ctx.result = mf_lorentz.radius(
+        mass=ctx.vars["mass"],
+        speed=ctx.vars["speed"],
+        charge=ctx.vars["charge"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the period of circular motion is computed")
+@catch
+def compute_circular_period(ctx):
+    ctx.result = mf_lorentz.period(
+        mass=ctx.vars["mass"],
+        charge=ctx.vars["charge"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the speed from the circular path radius is computed")
+@catch
+def compute_speed_from_radius(ctx):
+    ctx.result = mf_lorentz.speed_from_radius(
+        mass=ctx.vars["mass"],
+        radius=ctx.vars["radius"],
+        charge=ctx.vars["charge"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the charge-to-mass ratio is computed")
+@catch
+def compute_charge_to_mass_ratio(ctx):
+    ctx.result = mf_lorentz.charge_to_mass_ratio(
+        radius=ctx.vars["radius"],
+        speed=ctx.vars["speed"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the force on the current-carrying wire is computed")
+@catch
+def compute_wire_force(ctx):
+    ctx.result = mf_current_force.force(
+        current=ctx.vars["current"],
+        length=ctx.vars["length"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the current in the wire is computed")
+@catch
+def compute_wire_current(ctx):
+    ctx.result = mf_current_force.current_from_force(
+        force_magnitude=ctx.vars["force"],
+        length=ctx.vars["length"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the length of the wire is computed")
+@catch
+def compute_wire_length(ctx):
+    ctx.result = mf_current_force.length_from_force(
+        force_magnitude=ctx.vars["force"],
+        current=ctx.vars["current"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the magnetic field from the wire force is computed")
+@catch
+def compute_wire_field(ctx):
+    ctx.result = mf_current_force.field_from_force(
+        force_magnitude=ctx.vars["force"],
+        current=ctx.vars["current"],
+        length=ctx.vars["length"],
+    )
+
+
+@when("the magnetic moment of the current loop is computed")
+@catch
+def compute_magnetic_moment(ctx):
+    ctx.result = mf_current_loop.magnetic_moment(
+        turns=ctx.vars["turns"],
+        current=ctx.vars["current"],
+        area=ctx.vars["area"],
+    )
+
+
+@when("the torque on the current loop is computed")
+@catch
+def compute_loop_torque(ctx):
+    ctx.result = mf_current_loop.torque(
+        turns=ctx.vars["turns"],
+        current=ctx.vars["current"],
+        area=ctx.vars["area"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the torque from the magnetic moment is computed")
+@catch
+def compute_torque_from_moment(ctx):
+    ctx.result = mf_current_loop.torque_from_moment(
+        moment=ctx.vars["moment"],
+        field=ctx.vars["field"],
+    )
+
+
+@when("the area of the current loop is computed")
+@catch
+def compute_loop_area(ctx):
+    ctx.result = mf_current_loop.area_from_torque(
+        turns=ctx.vars["turns"],
+        current=ctx.vars["current"],
+        field=ctx.vars["field"],
+        torque_magnitude=ctx.vars["torque"],
+    )
+
+
+@when("the Hall voltage is computed")
+@catch
+def compute_hall_voltage(ctx):
+    ctx.result = mf_hall_effect.hall_voltage(
+        current=ctx.vars["current"],
+        field=ctx.vars["field"],
+        carrier_density=ctx.vars["carrier_density"],
+        carrier_charge=ctx.vars["carrier_charge"],
+        thickness=ctx.vars["thickness"],
+    )
+
+
+@when("the Hall voltage from drift velocity is computed")
+@catch
+def compute_hall_voltage_from_drift(ctx):
+    ctx.result = mf_hall_effect.hall_voltage_from_drift(
+        drift_velocity=ctx.vars["drift_velocity"],
+        field=ctx.vars["field"],
+        width=ctx.vars["width"],
+    )
+
+
+@when("the carrier density from the Hall voltage is computed")
+@catch
+def compute_carrier_density(ctx):
+    ctx.result = mf_hall_effect.carrier_density(
+        current=ctx.vars["current"],
+        field=ctx.vars["field"],
+        carrier_charge=ctx.vars["carrier_charge"],
+        thickness=ctx.vars["thickness"],
+        voltage=ctx.vars["voltage"],
+    )
+
+
+@when("the drift velocity from the Hall voltage is computed")
+@catch
+def compute_drift_velocity(ctx):
+    ctx.result = mf_hall_effect.drift_velocity_from_hall(
+        voltage=ctx.vars["voltage"],
+        field=ctx.vars["field"],
+        width=ctx.vars["width"],
+    )
+
+
 # ------------------------------------------------- ch. 4 kinematics 2D/3D ---
 
 @when(parsers.re(r"^the displacement vector between the positions is computed$"))
@@ -4291,6 +4474,22 @@ _RESULT_KEYS = {
     "the internal resistance": lambda c: c.result.internal_resistance,
     "the emf": lambda c: c.result.emf,
     "the load power": lambda c: c.result.power,
+    # -- book 2, ch. 11 magnetic forces --
+    "the magnetic force": lambda c: c.result,
+    "the magnetic force on the wire": lambda c: c.result,
+    "the circular path radius": lambda c: c.result,
+    "the circular motion period": lambda c: c.result,
+    "the charged particle speed": lambda c: c.result,
+    "the charge-to-mass ratio": lambda c: c.result,
+    "the wire current": lambda c: c.result,
+    "the wire length": lambda c: c.result,
+    "the magnetic field": lambda c: c.result,
+    "the magnetic moment": lambda c: c.result,
+    "the torque on the loop": lambda c: c.result,
+    "the loop area": lambda c: c.result,
+    "the Hall voltage": lambda c: c.result,
+    "the carrier density": lambda c: c.result,
+    "the drift velocity": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
