@@ -18,6 +18,8 @@ Documentation for each chapter is added as its features are implemented:
   collisions, center of mass, and rocket propulsion.
 - [Fixed-Axis Rotation](rotation.md) — rotational kinematics, moments of
   inertia, torque, rotational dynamics, work, and power.
+- [Angular Momentum](angular_momentum.md) — rolling motion, particle and
+  rigid-body angular momentum, conservation, and gyroscope precession.
 
 ## Input Formats
 

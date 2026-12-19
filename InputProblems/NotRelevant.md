@@ -202,3 +202,30 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
   but no figure-specific curve or numerical answer is inferred.
 * Angular-momentum conservation questions, including the bullet impact and
   disk-combining problems, are re-routed to OpenStax chapter 11.
+
+## Chapter 11 (Angular Momentum) evaluation notes
+
+### Covered exam problems and OpenStax examples
+
+* OpenStax Examples 11.3, 11.7, 11.8, 11.9, and 11.10 provide the rolling
+  energy, coupled-flywheel, gymnast-dismount, bullet/disk, and gyroscope
+  scenarios in the chapter-11 feature files.
+* 201705 English Exam Q8 (bullet embedding in a cylinder): the conserved
+  angular-momentum and particle-speed calculations are covered by
+  `momentum.speed_from_angular_momentum` and the conservation helpers. The
+  later maximum-height and angular-acceleration parts also require the
+  figure-dependent angle and combined energy/rotation analysis, so no
+  figure-specific answer is inferred.
+* 202506 Exam Q13 (bowling ball released without rotation): the signs of the
+  linear and angular accelerations during horizontal sliding are covered by
+  `rolling.horizontal_slipping_accelerations`. The figure-specific force
+  diagram and multiple-choice statements are not reproduced.
+
+### Not relevant for scripting / re-routed
+
+* Questions whose numerical data exist only in an unreadable figure remain
+  outside the executable tests; the general particle, rigid-body, rolling,
+  and conservation formulas are tested with explicit tabulated inputs instead.
+* 201705 English Exam Q9/Q12 require the figure-dependent angle and a
+  combined rotational-energy/torque analysis. The individual formulas are
+  available, but the complete figure-specific problem is not guessed.

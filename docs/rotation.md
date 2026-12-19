@@ -368,7 +368,7 @@ work_power.average_power(work_value="100 J", elapsed_time="2 s")
 The models are classical, fixed-axis, and rigid-body models. The constant
 acceleration solver assumes constant $\alpha$; the translational relations
 assume a point at fixed radius. Angular-momentum conservation and rolling
-motion belong to OpenStax chapter 11 and are not implemented here. Invalid,
+motion are covered by [Angular Momentum](angular_momentum.md). Invalid,
 inconsistent, or physically unreachable inputs raise an error instead of
 producing a guessed answer.
 
