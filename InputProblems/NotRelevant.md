@@ -229,3 +229,32 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
 * 201705 English Exam Q9/Q12 require the figure-dependent angle and a
   combined rotational-energy/torque analysis. The individual formulas are
   available, but the complete figure-specific problem is not guessed.
+
+## University Physics 2, Chapter 1 (Temperature and Heat) evaluation notes
+
+### Covered exam problems
+
+* 10060 Fysik (PG) Physics (PF) 20251222 Q10 (freezing water with a
+  refrigerator): cooling plus latent heat and COP are covered by
+  `phase_change.time_to_freeze`.
+* 202506 Exam Q14 (boiling water on a gas stove): specific heat and heating
+  time are covered by `heat.for_temperature_change` and
+  `heat.time_for_temperature_change`.
+* 202506 Exam Q15 (saucepan conduction): `transfer.conduction_power` covers
+  the numerical data given in the question text.
+* 201705 English Exam Q13 (composite copper/aluminum rod): layered conduction
+  and nitrogen evaporation are covered by `transfer.composite_conduction_power`,
+  `transfer.composite_conduction_heat`, and `phase_change.mass_for_phase_change`.
+
+### Not relevant for scripting / re-routed
+
+* 202412 Exam Q11 (temperature versus time during heating) depends on a graph
+  whose numerical coordinates are not recoverable from the PDF text. The
+  general specific-heat and phase-change calculations are covered with
+  explicit tabulated inputs instead.
+* 202506 Exam Q18 (adiabatic compression of air in a ball) belongs to the later
+  ideal-gas and first-law-of-thermodynamics chapters, not to this chapter's
+  heat-transfer formulas.
+* Ideal-gas bag expansion, heat-engine, heat-pump, and cyclic-process questions
+  in the exam sets belong to later thermodynamics chapters and are not inferred
+  from the temperature-and-heat formulas.

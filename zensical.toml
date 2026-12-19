@@ -24,6 +24,7 @@ nav = [
   { "Angular Momentum" = "angular_momentum.md" },
   { "Gravitation" = "gravitation.md" },
   { "Oscillations" = "oscillations.md" },
+  { "Temperature and Heat" = "temperature_heat.md" },
 ]
 
 [project.theme]

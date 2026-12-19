@@ -62,6 +62,7 @@ from physcripts.newton_applications import (
 from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
+from physcripts.temperature_heat import expansion, heat, phase_change, temperature, transfer
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -802,6 +803,271 @@ def compute_amplitude_at_resonance(ctx):
         ctx.vars["mass"],
         ctx.vars["spring_constant"],
         ctx.vars["damping_coefficient"],
+    )
+
+
+# ------------------------------------- book 2, ch. 1 temperature and heat ---
+
+@when("the temperature is converted to fahrenheit")
+@catch
+def convert_temperature_fahrenheit(ctx):
+    ctx.result = temperature.convert(ctx.vars["temperature"], "degF")
+
+
+@when("the temperature is converted to kelvin")
+@catch
+def convert_temperature_kelvin(ctx):
+    ctx.result = temperature.convert(ctx.vars["temperature"], "K")
+
+
+@when("the temperature is converted to celsius")
+@catch
+def convert_temperature_celsius(ctx):
+    ctx.result = temperature.convert(ctx.vars["temperature"], "degC")
+
+
+@when("the temperature difference is computed")
+@catch
+def compute_temperature_difference(ctx):
+    ctx.result = temperature.difference(
+        ctx.vars["final_temperature"], ctx.vars["initial_temperature"]
+    )
+
+
+@when("the linear expansion is computed")
+@catch
+def compute_linear_expansion(ctx):
+    ctx.result = expansion.linear_change(
+        ctx.vars["length"],
+        ctx.vars["linear_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the final length is computed")
+@catch
+def compute_final_length(ctx):
+    ctx.result = expansion.final_length(
+        ctx.vars["length"],
+        ctx.vars["linear_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the area expansion is computed")
+@catch
+def compute_area_expansion(ctx):
+    ctx.result = expansion.area_change(
+        ctx.vars["area"],
+        ctx.vars["linear_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the final area is computed")
+@catch
+def compute_final_area(ctx):
+    ctx.result = expansion.final_area(
+        ctx.vars["area"],
+        ctx.vars["linear_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the final volume is computed")
+@catch
+def compute_final_volume(ctx):
+    ctx.result = expansion.final_volume(
+        ctx.vars["volume"],
+        ctx.vars["volume_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the volume expansion is computed")
+@catch
+def compute_volume_expansion(ctx):
+    ctx.result = expansion.volume_change(
+        ctx.vars["volume"],
+        ctx.vars["volume_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the thermal stress is computed")
+@catch
+def compute_thermal_stress(ctx):
+    ctx.result = expansion.thermal_stress(
+        ctx.vars["young_modulus"],
+        ctx.vars["linear_coefficient"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the heat for the temperature change is computed")
+@catch
+def compute_heat_for_temperature_change(ctx):
+    ctx.result = heat.for_temperature_change(
+        ctx.vars["mass"],
+        ctx.vars["specific_heat"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+    )
+
+
+@when("the heating time is computed")
+@catch
+def compute_heating_time(ctx):
+    ctx.result = heat.time_for_temperature_change(
+        ctx.vars["mass"],
+        ctx.vars["specific_heat"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["final_temperature"],
+        ctx.vars["power"],
+    )
+
+
+@when("the equilibrium temperature is computed")
+@catch
+def compute_equilibrium_temperature(ctx):
+    ctx.result = heat.equilibrium_temperature(
+        ctx.vars["masses"], ctx.vars["specific_heats"], ctx.vars["initial_temperatures"]
+    )
+
+
+@when("the temperature change from heat is computed")
+@catch
+def compute_temperature_change_from_heat(ctx):
+    ctx.result = heat.temperature_change_from_heat(
+        ctx.vars["mass"], ctx.vars["specific_heat"], ctx.vars["heat"]
+    )
+
+
+@when("the final temperature from heat is computed")
+@catch
+def compute_final_temperature_from_heat(ctx):
+    ctx.result = heat.final_temperature_from_heat(
+        ctx.vars["mass"],
+        ctx.vars["specific_heat"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["heat"],
+    )
+
+
+@when("the phase-change heat is computed")
+@catch
+def compute_phase_change_heat(ctx):
+    ctx.result = phase_change.for_phase_change(
+        ctx.vars["mass"], ctx.vars["latent_heat"]
+    )
+
+
+@when("the phase-change mass is computed")
+@catch
+def compute_phase_change_mass(ctx):
+    ctx.result = phase_change.mass_for_phase_change(
+        ctx.vars["heat"], ctx.vars["latent_heat"]
+    )
+
+
+@when("the freezing time is computed")
+@catch
+def compute_freezing_time(ctx):
+    ctx.result = phase_change.time_to_freeze(
+        ctx.vars["mass"],
+        ctx.vars["specific_heat"],
+        ctx.vars["latent_heat_fusion"],
+        ctx.vars["initial_temperature"],
+        ctx.vars["freezing_temperature"],
+        ctx.vars["power"],
+        ctx.vars["cop"],
+    )
+
+
+@when("the conduction power is computed")
+@catch
+def compute_conduction_power(ctx):
+    ctx.result = transfer.conduction_power(
+        ctx.vars["thermal_conductivity"],
+        ctx.vars["area"],
+        ctx.vars["thickness"],
+        ctx.vars["hot_temperature"],
+        ctx.vars["cold_temperature"],
+    )
+
+
+@when("the conduction heat is computed")
+@catch
+def compute_conduction_heat(ctx):
+    ctx.result = transfer.conduction_heat(
+        ctx.vars["thermal_conductivity"],
+        ctx.vars["area"],
+        ctx.vars["thickness"],
+        ctx.vars["hot_temperature"],
+        ctx.vars["cold_temperature"],
+        ctx.vars["elapsed_time"],
+    )
+
+
+@when("the composite conduction power is computed")
+@catch
+def compute_composite_conduction_power(ctx):
+    ctx.result = transfer.composite_conduction_power(
+        ctx.vars["thermal_conductivities"],
+        ctx.vars["thicknesses"],
+        ctx.vars["area"],
+        ctx.vars["hot_temperature"],
+        ctx.vars["cold_temperature"],
+    )
+
+
+@when("the composite conduction heat is computed")
+@catch
+def compute_composite_conduction_heat(ctx):
+    ctx.result = transfer.composite_conduction_heat(
+        ctx.vars["thermal_conductivities"],
+        ctx.vars["thicknesses"],
+        ctx.vars["area"],
+        ctx.vars["hot_temperature"],
+        ctx.vars["cold_temperature"],
+        ctx.vars["elapsed_time"],
+    )
+
+
+@when("the evaporated mass is computed")
+@catch
+def compute_evaporated_mass(ctx):
+    ctx.result = phase_change.mass_for_phase_change(
+        ctx.result, ctx.vars["latent_heat"]
+    )
+
+
+@when("the convection power is computed")
+@catch
+def compute_convection_power(ctx):
+    ctx.result = transfer.convection_power(
+        ctx.vars["heat_transfer_coefficient"],
+        ctx.vars["area"],
+        ctx.vars["surface_temperature"],
+        ctx.vars["fluid_temperature"],
+    )
+
+
+@when("the radiation power is computed")
+@catch
+def compute_radiation_power(ctx):
+    ctx.result = transfer.radiation_power(
+        ctx.vars["emissivity"],
+        ctx.vars["area"],
+        ctx.vars["surface_temperature"],
+        ctx.vars["surroundings_temperature"],
     )
 
 
@@ -2283,6 +2549,31 @@ _RESULT_KEYS = {
     "the steady-state amplitude": lambda c: c.result,
     "the resonant angular frequency": lambda c: c.result,
     "the amplitude at resonance": lambda c: c.result,
+    # -- book 2, ch. 1 temperature and heat --
+    "the converted temperature": lambda c: c.result,
+    "the temperature difference": lambda c: c.result,
+    "the linear expansion": lambda c: c.result,
+    "the final length": lambda c: c.result,
+    "the area expansion": lambda c: c.result,
+    "the final area": lambda c: c.result,
+    "the volume expansion": lambda c: c.result,
+    "the final volume": lambda c: c.result,
+    "the thermal stress": lambda c: c.result,
+    "the transferred heat": lambda c: c.result,
+    "the heating time": lambda c: c.result,
+    "the equilibrium temperature": lambda c: c.result,
+    "the temperature change from heat": lambda c: c.result,
+    "the final temperature": lambda c: c.result,
+    "the phase-change heat": lambda c: c.result,
+    "the phase-change mass": lambda c: c.result,
+    "the freezing time": lambda c: c.result,
+    "the conduction power": lambda c: c.result,
+    "the conduction heat": lambda c: c.result,
+    "the composite conduction power": lambda c: c.result,
+    "the composite conduction heat": lambda c: c.result,
+    "the evaporated mass": lambda c: c.result,
+    "the convection power": lambda c: c.result,
+    "the radiation power": lambda c: c.result,
     # -- ch. 4 --
     "the time of flight": lambda c: c.result["time_of_flight"],
     "the peak height": lambda c: c.result["max_height"],
