@@ -327,3 +327,48 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
 * The exam PDFs in `InputProblems/ProblemSets/` are image-based (no text
   layer); no exam problems could be extracted for this chapter. Textbook
   examples and end-of-chapter problems were used instead.
+
+## University Physics 2, Chapter 13 (Electromagnetic Induction) evaluation notes
+
+Scope: sections 13.1–13.4 (Faraday's Law, Lenz's Law, Motional Emf, Induced
+Electric Fields).
+
+### Covered textbook computations
+
+* Examples 13.1–13.8 are represented by the Faraday's-law, motional-emf, and
+  induced-electric-field scenarios. Example 13.1 (square coil) covers
+  `emf_from_field_rate` and `current_from_emf`. Example 13.2 (circular coil
+  with exponentially decaying field) is covered by the general flux-change
+  relations. Example 13.3 (solenoid with small coil) uses the same
+  `emf_from_field_rate` kernel. Example 13.4 (tethered satellite) covers
+  `rod_emf`. Examples 13.5–13.6 (rotating rod and rotating coil) cover
+  `rotating_rod_emf` and `rotating_coil_peak_emf`/`rotating_coil_emf`.
+  Examples 13.7–13.8 (induced electric field in a coil and in a solenoid)
+  cover `induced_field_from_flux_rate` and the solenoid inside/outside
+  formulas.
+* Check Your Understanding 13.1 (field rate for heating power) is covered by
+  `field_rate_for_power`. Check Your Understanding 13.5 (rod potential
+  difference) is covered by `rod_emf`.
+* End-of-chapter problems 24, 33, 37, 43, 47, and 54 are represented through
+  the corresponding general relations.
+
+### Not relevant for scripting / re-routed
+
+* Lenz's-law conceptual questions (directions of induced current, problem
+  36 and conceptual questions 11–15, 18–20, 23) ask for direction/polarity
+  determinations using the right-hand rule. Only magnitudes are computed;
+  direction is not returned.
+* Problems 25–32, 34–35, 38–42, 44–46, 48–53 require figure-dependent
+  geometry (coil orientations, rail configurations, field region boundaries)
+  or multi-step circuit analysis with wire resistance. The general scalar
+  relations are tested with explicit tabulated inputs instead.
+* Problem 26 (square loop with copper wire) requires computing the wire
+  resistance from resistivity and geometry before applying Ohm's law; the
+  resistance step belongs to chapter 9 (Current and Resistance).
+* Problem 32 (charge moved during field change) requires integrating current
+  over time: $q = \int I\,dt = \Delta\Phi/R$. The charge-from-flux-change
+  relation is a simple extension but was not separately implemented.
+* Sections 13.5–13.7 (Eddy Currents, Electric Generators and Back Emf,
+  Applications) are outside the curriculum scope (13.1–13.4). Generator
+  peak-emf relations are covered by `rotating_coil_peak_emf` as a
+  motional-emf application.
