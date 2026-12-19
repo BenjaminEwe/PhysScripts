@@ -92,6 +92,7 @@ from physcripts.rotation import rotational_variables as rot_variables
 from physcripts.rotation import torque as rot_torque
 from physcripts.rotation import translational as rot_translational
 from physcripts.rotation import work_power as rot_work_power
+from physcripts.flywheels import ring as fw_ring
 
 SUVAT_KEYS = ("x0", "x", "v0", "v", "a", "t")
 ROTATION_KEYS = ("theta0", "theta", "omega0", "omega", "alpha", "t")
@@ -2975,6 +2976,160 @@ def compute_gravitational_precession_angular_velocity(ctx):
     )
 
 
+# ------------------------------------- flywheels ---------------------------
+
+@when("the ring stress is computed")
+@catch
+def compute_ring_stress(ctx):
+    ctx.result = fw_ring.stress_from_angular_velocity(
+        density=ctx.vars["density"],
+        radius=ctx.vars["radius"],
+        angular_velocity=ctx.vars["angular_velocity"],
+    )
+
+
+@when("the maximum linear speed is computed")
+@catch
+def compute_max_linear_speed(ctx):
+    ctx.result = fw_ring.max_linear_speed(
+        max_stress=ctx.vars["max_stress"],
+        density=ctx.vars["density"],
+    )
+
+
+@when("the specific energy limit is computed")
+@catch
+def compute_specific_energy_limit(ctx):
+    ctx.result = fw_ring.specific_energy_limit(
+        max_stress=ctx.vars["max_stress"],
+        density=ctx.vars["density"],
+    )
+
+
+@when("the energy density limit is computed")
+@catch
+def compute_energy_density_limit(ctx):
+    ctx.result = fw_ring.energy_density_limit(
+        max_stress=ctx.vars["max_stress"],
+    )
+
+
+@when("the maximum kinetic energy is computed")
+@catch
+def compute_max_kinetic_energy(ctx):
+    ctx.result = fw_ring.max_kinetic_energy(
+        mass=ctx.vars["mass"],
+        max_stress=ctx.vars["max_stress"],
+        density=ctx.vars["density"],
+    )
+
+
+@when("the required specific energy is computed")
+@catch
+def compute_required_specific_energy(ctx):
+    ctx.result = (ctx.vars["energy"] / ctx.vars["mass"]).to("joule/kilogram")
+
+
+@when("the material specific energy limit is compared")
+@catch
+def compare_material_limit(ctx):
+    limit = fw_ring.specific_energy_limit(
+        max_stress=ctx.vars["max_stress"],
+        density=ctx.vars["density"],
+    )
+    ctx.result = {
+        "limit": limit,
+        "required": ctx.vars["required_specific_energy"],
+        "sufficient": limit >= ctx.vars["required_specific_energy"],
+    }
+
+
+@when("the ring tension is computed")
+@catch
+def compute_ring_tension(ctx):
+    ctx.result = fw_ring.tension_from_rotation(
+        mass=ctx.vars["mass"],
+        radius=ctx.vars["radius"],
+        angular_velocity=ctx.vars["angular_velocity"],
+    )
+
+
+@when("the tension from stress is computed")
+@catch
+def compute_tension_from_stress(ctx):
+    ctx.result = fw_ring.tension_from_stress(
+        stress=ctx.vars["stress"],
+        cross_section=ctx.vars["cross_section"],
+    )
+
+
+@when("the cross-section is computed")
+@catch
+def compute_cross_section(ctx):
+    ctx.result = fw_ring.cross_section_from_mass(
+        mass=ctx.vars["mass"],
+        density=ctx.vars["density"],
+        radius=ctx.vars["radius"],
+    )
+
+
+@when("the ring kinetic energy is computed")
+@catch
+def compute_ring_kinetic_energy(ctx):
+    ctx.result = fw_ring.kinetic_energy(
+        mass=ctx.vars["mass"],
+        linear_speed=ctx.vars["linear_speed"],
+    )
+
+
+@when("the ring kinetic energy from rotation is computed")
+@catch
+def compute_ring_kinetic_energy_from_rotation(ctx):
+    ctx.result = fw_ring.kinetic_energy_from_rotation(
+        mass=ctx.vars["mass"],
+        radius=ctx.vars["radius"],
+        angular_velocity=ctx.vars["angular_velocity"],
+    )
+
+
+@when("the safety factor is computed")
+@catch
+def compute_safety_factor(ctx):
+    ctx.result = fw_ring.safety_factor(
+        max_stress=ctx.vars["max_stress"],
+        operating_stress=ctx.vars["operating_stress"],
+    )
+
+
+@when("the maximum angular velocity is computed")
+@catch
+def compute_max_angular_velocity(ctx):
+    ctx.result = fw_ring.max_angular_velocity(
+        max_stress=ctx.vars["max_stress"],
+        density=ctx.vars["density"],
+        radius=ctx.vars["radius"],
+    )
+
+
+@when("the linear speed from stress is computed")
+@catch
+def compute_linear_speed_from_stress(ctx):
+    ctx.result = fw_ring.linear_speed_from_stress(
+        density=ctx.vars["density"],
+        stress=ctx.vars["stress"],
+    )
+
+
+@when("the angular velocity from stress is computed")
+@catch
+def compute_angular_velocity_from_stress(ctx):
+    ctx.result = fw_ring.angular_velocity_from_stress(
+        density=ctx.vars["density"],
+        radius=ctx.vars["radius"],
+        stress=ctx.vars["stress"],
+    )
+
+
 # ------------------------------------------------------------------- Then ---
 
 _RESULT_KEYS = {
@@ -3318,6 +3473,23 @@ _RESULT_KEYS = {
         else c.result
     ),
     "the entropy change": lambda c: c.result,
+    # -- flywheels --
+    "the ring stress": lambda c: c.result,
+    "the maximum linear speed": lambda c: c.result,
+    "the specific energy limit": lambda c: c.result,
+    "the energy density limit": lambda c: c.result,
+    "the maximum kinetic energy": lambda c: c.result,
+    "the required specific energy": lambda c: c.result,
+    "the ring tension": lambda c: c.result,
+    "the tension": lambda c: c.result,
+    "the cross-section": lambda c: c.result,
+    "the ring kinetic energy": lambda c: c.result,
+    "the ring kinetic energy from rotation": lambda c: c.result,
+    "the safety factor": lambda c: c.result,
+    "the maximum angular velocity": lambda c: c.result,
+    "the linear speed from stress": lambda c: c.result,
+    "the angular velocity from stress": lambda c: c.result,
+    "the material specific energy limit": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -3484,3 +3656,11 @@ def check_friction_regime(ctx, regime):
 @then(parsers.re(r"^the surfaces (?P<slip>slip|do not slip)$"))
 def check_friction_slipping(ctx, slip):
     assert ctx.result["slips"] is (slip == "slip")
+
+
+@then(parsers.re(r"^the material is (?P<verdict>sufficient|insufficient)$"))
+def check_material_sufficiency(ctx, verdict):
+    assert ctx.result["sufficient"] is (verdict == "sufficient"), (
+        f"expected material to be {verdict}, "
+        f"but limit={ctx.result['limit']:~P} vs required={ctx.result['required']:~P}"
+    )
