@@ -31,6 +31,7 @@ nav = [
   { "Electric Charges and Fields" = "electric_charges.md" },
   { "Electric Potential" = "electric_potential.md" },
   { "Current and Resistance" = "current_resistance.md" },
+  { "Direct-Current Circuits" = "direct_current.md" },
   { "Flywheel Energy Storage" = "flywheels.md" },
 ]
 
