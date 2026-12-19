@@ -1098,21 +1098,21 @@ def compute_pressure_after_heating(ctx):
 @when("the molecule count is computed")
 @catch
 def compute_molecule_count(ctx):
-    ctx.result = ideal_gas.molecule_count(
+    ctx.result = ideal_gas.solve(
         pressure=ctx.vars["pressure"],
         volume=ctx.vars["volume"],
         temperature=ctx.vars["temperature"],
-    )
+    ).molecules
 
 
 @when("the amount of gas is computed")
 @catch
 def compute_amount_of_gas(ctx):
-    ctx.result = ideal_gas.amount(
+    ctx.result = ideal_gas.solve(
         pressure=ctx.vars["pressure"],
         volume=ctx.vars["volume"],
         temperature=ctx.vars["temperature"],
-    )
+    ).amount
 
 
 @when("the mean molar mass and air density are computed")
@@ -1135,13 +1135,13 @@ def compute_mean_molar_mass_and_density(ctx):
 @when("the van der Waals pressure is computed")
 @catch
 def compute_van_der_waals_pressure(ctx):
-    ctx.result = ideal_gas.van_der_waals_pressure(
+    ctx.result = ideal_gas.van_der_waals_solve(
         volume=ctx.vars["volume"],
         temperature=ctx.vars["temperature"],
         amount=ctx.vars["amount"],
         a=ctx.vars["a"],
         b=ctx.vars["b"],
-    )
+    ).pressure
 
 
 @when("the van der Waals state is solved")
