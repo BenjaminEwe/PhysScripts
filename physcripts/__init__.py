@@ -1,7 +1,7 @@
 """PhysScripts: Python scripts for physics problems.
 
-Based on OpenStax University Physics volumes 1 and 2. See Project.md and the
-Zensical documentation for details.
+Based on OpenStax University Physics volumes 1 and 2. See agents/overview.md and
+the Zensical documentation for details.
 """
 
 from .errors import (

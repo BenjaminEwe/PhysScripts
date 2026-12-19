@@ -1,6 +1,6 @@
 """Shared input validation for the oscillations chapter.
 
-Following Implementation.md: fail hard on physically invalid input instead of
+Following agents/implementation.md: fail hard on physically invalid input instead of
 guessing.
 """
 
