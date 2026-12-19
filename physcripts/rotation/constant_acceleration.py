@@ -11,12 +11,13 @@ the public API.
 from dataclasses import dataclass
 
 from ..kinematics_1d import suvat
+from ..results import ResultMixin
 from ..units import Q_, q
 from ._validate import angle, angular_acceleration, angular_velocity
 
 
 @dataclass(frozen=True)
-class Solution:
+class Solution(ResultMixin):
     r"""A complete constant-angular-acceleration motion."""
 
     theta0: Q_

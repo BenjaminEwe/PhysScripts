@@ -3,6 +3,7 @@ r"""Rolling motion without and with slipping (OpenStax vol. 1, ch. 11.1)."""
 import math
 
 from ..errors import PhyscriptsError
+from ..results import ResultTable
 from ._validate import (
     angle,
     angular_acceleration as validate_angular_acceleration,
@@ -131,10 +132,10 @@ def slipping_incline_accelerations(
     friction = mu * normal
     linear = (m * g * math.sin(theta.magnitude) - friction) / m
     angular = friction * r / I
-    return {
+    return ResultTable({
         "linear": linear.to("meter / second**2"),
         "angular": angular.to("radian / second**2"),
-    }
+    })
 
 
 def horizontal_slipping_accelerations(
@@ -172,10 +173,10 @@ def horizontal_slipping_accelerations(
     direction = 1 if slip.magnitude > 0 else -1
     linear = -direction * mu * g
     angular = direction * mu * m * g * r / I
-    return {
+    return ResultTable({
         "linear": linear.to("meter / second**2"),
         "angular": angular.to("radian / second**2"),
-    }
+    })
 
 
 __all__ = [

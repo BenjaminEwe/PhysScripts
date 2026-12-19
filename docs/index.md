@@ -23,6 +23,16 @@ Documentation for each chapter is added as its features are implemented:
 - [Temperature and Heat](temperature_heat.md) — temperature scales, thermal
   expansion, specific heat, calorimetry, phase changes, and heat transfer.
 
+## Notebook Results
+
+Functions that return several named values use `ResultTable`, a dictionary
+compatible container with attribute access (`result.value` or
+`result["value"]`) and an HTML table representation in Jupyter. The SUVAT and
+rotational `Solution` objects provide the same `as_dict()` and notebook HTML
+views. Unified solvers accept a sufficient subset of the input variables,
+infer the remaining values, and verify all supplied constraints; missing,
+contradictory, and physically impossible inputs have distinct errors.
+
 ## Input Formats
 
 Every function argument that carries a unit accepts three forms: a Pint

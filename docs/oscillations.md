@@ -18,42 +18,39 @@ from physcripts.oscillations import damped, energy, forced, pendulums, shm
 
 ## Simple Harmonic Motion
 
-### shm.angular_frequency
+### shm.solve
 
-Angular frequency of a mass $m$ on a spring of constant $k$:
-$\omega = \sqrt{k/m}$.
-
-```python
-shm.angular_frequency(spring_constant="50.0 N/m", mass="2.00 kg")
-# <Quantity(5.0, '1 / second')>
-```
-
-### shm.period
-
-Period of the oscillation: $T = 2\pi\sqrt{m/k}$.
+Unify the mass–spring and frequency relations $\omega=\sqrt{k/m}$,
+$\omega T=2\pi$, and $\omega=2\pi f$. Supply either material parameter to
+solve for the complete mass–spring state, or omit both to solve only the
+motion relations. The result is a `ResultTable`; supplied redundant values are
+checked for consistency.
 
 ```python
-shm.period(mass="2.00 kg", spring_constant="50.0 N/m")
-# <Quantity(1.2566370614359172, 'second')>
+full = shm.solve(mass="2.00 kg", spring_constant="50.0 N/m")
+full.angular_frequency
+# Quantity(5.0, "1 / second")
+full.period
+# Quantity(1.2566370614359172, "second")
+full.frequency
+# Quantity(0.7957747154594766, "1 / second")
+
+inverse = shm.solve(mass="2.00 kg", angular_frequency="5.0 rad/s")
+inverse.spring_constant
+# Quantity(50.0, "newton / meter")
+
+motion = shm.solve(angular_frequency="25.0 rad/s")
+motion.period
+# Quantity(0.25132741228718347, "second")
+motion.frequency
+# Quantity(3.9788735772973833, "1 / second")
 ```
 
-### shm.frequency
-
-Frequency of the oscillation: $f = 1/T$.
-
-```python
-shm.frequency(mass="0.500 kg", spring_constant="200.0 N/m")
-# <Quantity(3.183098861837907, '1 / second')>
-```
-
-### shm.period_from_angular_frequency
-
-Period from a given angular frequency: $T = 2\pi/\omega$.
-
-```python
-shm.period_from_angular_frequency(omega="25.0 rad/s")
-# <Quantity(0.25132741228718347, 'second')>
-```
+`omega` is accepted as an alias for `angular_frequency`. Missing input raises
+`InsufficientDataError` with usable combinations; contradictory extra input
+raises `InconsistentDataError`. The older `angular_frequency`, `period`,
+`frequency`, and `period_from_angular_frequency` names remain as adapters to
+this solver.
 
 ### shm.phase_constant
 

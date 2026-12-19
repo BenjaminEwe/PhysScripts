@@ -3,6 +3,7 @@
 import math
 
 from ..errors import PhyscriptsError
+from ..results import ResultTable
 from ._validate import (
     angle as validate_angle,
     dimensionless,
@@ -55,16 +56,16 @@ def friction_response(
     required = nonnegative(required_force, "required_force").to("N")
     maximum = static_maximum(normal_force, static_coefficient)
     if required.magnitude <= maximum.to("N").magnitude:
-        return {
+        return ResultTable({
             "regime": "static",
             "friction_force": required.to_base_units(),
             "slips": False,
-        }
-    return {
+        })
+    return ResultTable({
         "regime": "kinetic",
         "friction_force": kinetic_force(normal_force, kinetic_coefficient),
         "slips": True,
-    }
+    })
 
 
 def incline_acceleration(mass, angle, coefficient, g=None):

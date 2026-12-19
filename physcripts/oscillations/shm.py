@@ -12,34 +12,145 @@ motion) oscillates with
 
 import math
 
-from ..errors import UnreachableError
+import sympy as sp
+
+from .._solver import solve_system
+from ..errors import InconsistentDataError, PhyscriptsError, UnreachableError
+from ..results import ResultTable
 from ..units import Q_, q
 from ._validate import positive
 
 
+_SHM_UNITS = {
+    "mass": "kg",
+    "spring_constant": "N/m",
+    "angular_frequency": "1/s",
+    "period": "s",
+    "frequency": "1/s",
+}
+
+_SHM_FULL_REQUIREMENTS = [
+    "mass + spring_constant, or one of those parameters plus angular_frequency, "
+    "period, or frequency; omitting both parameters selects the motion-only solver"
+]
+_SHM_MOTION_REQUIREMENTS = [
+    "any one of angular_frequency, period, or frequency; additional values "
+    "are checked for consistency"
+]
+
+
+def _shm_equations(full):
+    def build(s):
+        if not full:
+            return [
+                sp.Eq(s["angular_frequency"] * s["period"], 2 * sp.pi),
+                sp.Eq(s["angular_frequency"], 2 * sp.pi * s["frequency"]),
+            ]
+        return [
+            sp.Eq(
+                s["angular_frequency"] ** 2,
+                s["spring_constant"] / s["mass"],
+            ),
+            sp.Eq(s["angular_frequency"] * s["period"], 2 * sp.pi),
+            sp.Eq(s["angular_frequency"], 2 * sp.pi * s["frequency"]),
+        ]
+
+    return build
+
+
+def _shm_table(names, values):
+    table = ResultTable()
+    for name in names:
+        if name in values:
+            table[name] = Q_(values[name], _SHM_UNITS[name])
+    return table
+
+
+def solve(
+    mass=None,
+    spring_constant=None,
+    angular_frequency=None,
+    period=None,
+    frequency=None,
+    *,
+    omega=None,
+):
+    """Solve the mass–spring and frequency/period relations.
+
+    Supplying either ``mass`` or ``spring_constant`` selects the complete
+    mass–spring state. If both are omitted, the solver handles only
+    ``angular_frequency``, ``period``, and ``frequency``. ``omega`` is accepted
+    as an alias for ``angular_frequency``. All supplied values are verified,
+    and the result is a :class:`ResultTable` (or a list of tables if multiple
+    feasible solutions exist).
+    """
+    if omega is not None:
+        if angular_frequency is not None:
+            raise InconsistentDataError(
+                "give only one of omega and angular_frequency"
+            )
+        angular_frequency = omega
+    supplied = {
+        name: value
+        for name, value in {
+            "mass": mass,
+            "spring_constant": spring_constant,
+            "angular_frequency": angular_frequency,
+            "period": period,
+            "frequency": frequency,
+        }.items()
+        if value is not None
+    }
+    full = mass is not None or spring_constant is not None
+    names = (
+        ("mass", "spring_constant", "angular_frequency", "period", "frequency")
+        if full
+        else ("angular_frequency", "period", "frequency")
+    )
+    requirements = _SHM_FULL_REQUIREMENTS if full else _SHM_MOTION_REQUIREMENTS
+    solutions = solve_system(
+        _shm_equations(full),
+        names,
+        supplied,
+        units=_SHM_UNITS,
+        positive=set(names),
+        requirements=requirements,
+        propagate_only=True,
+    )
+    tables = [_shm_table(names, values) for values in solutions]
+    return tables[0] if len(tables) == 1 else tables
+
+
+def _shm_adapter(result, name):
+    if isinstance(result, list):
+        raise PhyscriptsError(f"expected one {name}, got multiple solutions")
+    return result[name]
+
+
 def angular_frequency(spring_constant, mass):
     """Angular frequency of a mass on a spring: $\\\\omega = \\\\sqrt{k/m}$."""
-    k = positive(spring_constant, "spring_constant")
-    m = positive(mass, "mass")
-    return (k / m) ** 0.5
+    return _shm_adapter(
+        solve(spring_constant=spring_constant, mass=mass), "angular_frequency"
+    )
 
 
 def period(mass, spring_constant):
     """Period of a mass on a spring: $T = 2\\\\pi\\\\sqrt{m/k}$."""
-    m = positive(mass, "mass")
-    k = positive(spring_constant, "spring_constant")
-    return 2 * math.pi * (m / k) ** 0.5
+    return _shm_adapter(
+        solve(mass=mass, spring_constant=spring_constant), "period"
+    )
 
 
 def frequency(mass, spring_constant):
     """Frequency of a mass on a spring: $f = 1/T = (1/2\\\\pi)\\\\sqrt{k/m}$."""
-    return 1 / period(mass, spring_constant)
+    return _shm_adapter(
+        solve(mass=mass, spring_constant=spring_constant), "frequency"
+    )
 
 
 def period_from_angular_frequency(omega):
     """Period from the angular frequency: $T = 2\\\\pi/\\\\omega$."""
-    w = positive(omega, "omega")
-    return 2 * math.pi / w
+    return _shm_adapter(solve(angular_frequency=omega), "period")
 
 
 def phase_constant(amplitude, initial_position, initial_velocity=None):
@@ -78,11 +189,11 @@ def evaluate(amplitude, angular_frequency, phase_constant, t):
     phi = q(phase_constant).to_base_units()
     t_q = q(t).to_base_units()
     angle = (w * t_q + phi).magnitude
-    return {
+    return ResultTable({
         "position": a * math.cos(angle),
         "velocity": -a * w * math.sin(angle),
         "acceleration": -w**2 * a * math.cos(angle),
-    }
+    })
 
 
 def max_speed(amplitude, angular_frequency):

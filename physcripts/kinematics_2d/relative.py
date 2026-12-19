@@ -10,6 +10,7 @@ along +y.
 import math
 
 from ..errors import PhyscriptsError, UnreachableError
+from ..results import ResultTable
 from ..units import Q_, q
 from . import vectors
 
@@ -49,11 +50,11 @@ def crossing_with_straight_heading(boat_speed, current_speed, river_width):
     """
     boat, current, width = _check_river(boat_speed, current_speed, river_width)
     t = width / boat
-    return {
+    return ResultTable({
         "crossing_time": t,
         "drift": current * t,
         "ground_speed": vectors.magnitude((current, boat)),
-    }
+    })
 
 
 def straight_crossing_heading(boat_speed, current_speed, river_width):
@@ -76,4 +77,4 @@ def straight_crossing_heading(boat_speed, current_speed, river_width):
     s = current / boat
     heading = Q_(math.asin(s.magnitude), "radian")
     across_speed = boat * math.cos(heading.magnitude)
-    return {"heading": heading, "crossing_time": width / across_speed}
+    return ResultTable({"heading": heading, "crossing_time": width / across_speed})
