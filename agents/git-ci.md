@@ -10,7 +10,6 @@
   mention them.
 - `origin` and HTTPS credentials are configured. `.secrets/github-pat.txt` is
   gitignored: never commit or copy the PAT.
-- When a task is fully complete as per AGENTS.md or per custom user instruction send an auto-merge pull request.
 - Make sure the pull-request has it's branch updated so that it can be merged.
 
 ## CI
@@ -21,6 +20,8 @@
 - `docs`: strict Zensical build; deploys Pages on `main`.
 - `release`: on PRs after test/docs; builds the package, retests the merge commit,
   and publishes a release.
+- `auto-merge`: on PRs after release; enables GitHub auto-merge (squash) so the
+  PR merges automatically once all required checks pass.
 
 Required checks must pass. SHA-256 repos need `GIT_DEFAULT_HASH=sha256` for
 `actions/checkout`.
