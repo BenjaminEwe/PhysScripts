@@ -173,6 +173,6 @@ jobs:
           gh release view "$TAG" --json body --jq .body > notes.md
           printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$TAG" >> notes.md
           printf '\nOffline docs: download `docs.zip` below, extract, and choose one option:\n' >> notes.md
-          printf '- **Single file**: Open `physcripts-docs.html` in your browser (fully self-contained, ~2.3 MB)\n' >> notes.md
-          printf '- **Local server (Windows)**: Double-click `serve-docs.bat` then open http://localhost:8000\n' >> notes.md
+          printf -- '- **Single file**: Open `physcripts-docs.html` in your browser (fully self-contained, ~2.3 MB)\n' >> notes.md
+          printf -- '- **Local server (Windows)**: Double-click `serve-docs.bat` then open http://localhost:8000\n' >> notes.md
           gh release edit "$TAG" --notes-file notes.md
