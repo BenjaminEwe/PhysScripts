@@ -83,6 +83,10 @@ from physcripts.electric_potential import conductors as ep_conductors
 from physcripts.electric_potential import field_from_potential as ep_field_from_potential
 from physcripts.electric_potential import potential as ep_potential
 from physcripts.electric_potential import potential_energy as ep_potential_energy
+from physcripts.current_resistance import current as cr_current
+from physcripts.current_resistance import ohms_law as cr_ohms_law
+from physcripts.current_resistance import power as cr_power
+from physcripts.current_resistance import resistance as cr_resistance
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -2024,6 +2028,269 @@ def compute_density_ratio(ctx):
     ctx.result = ep_conductors.surface_charge_density_ratio_connected_spheres(
         radius1=ctx.vars["R1"],
         radius2=ctx.vars["R2"],
+    )
+
+
+# ------------------------------------- book 2, ch. 9 current and resistance ---
+
+@when("the average current is computed")
+@catch
+def compute_average_current(ctx):
+    ctx.result = cr_current.average_current(
+        charge=ctx.vars["charge"], time=ctx.vars["time"]
+    )
+
+
+@when("the charge that flows is computed")
+@catch
+def compute_charge_flowed(ctx):
+    ctx.result = cr_current.charge_flowed(
+        current=ctx.vars["current"], time=ctx.vars["time"]
+    )
+
+
+@when("the time for the charge to flow is computed")
+@catch
+def compute_time_for_charge(ctx):
+    ctx.result = cr_current.time_for_charge(
+        current=ctx.vars["current"], charge=ctx.vars["charge"]
+    )
+
+
+@when("the current density is computed")
+@catch
+def compute_current_density(ctx):
+    kwargs = {"current": ctx.vars["current"]}
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_current.current_density(**kwargs)
+
+
+@when("the current is computed from the current density")
+@catch
+def compute_current_from_density(ctx):
+    kwargs = {"current_density": ctx.vars["current_density"]}
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_current.current_from_density(**kwargs)
+
+
+@when("the drift velocity is computed")
+@catch
+def compute_drift_velocity(ctx):
+    kwargs = {
+        "current": ctx.vars["current"],
+        "number_density": ctx.vars["number_density"],
+        "carrier_charge": ctx.vars["carrier_charge"],
+    }
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_current.drift_velocity(**kwargs)
+
+
+@when("the drift velocity is computed from the current density")
+@catch
+def compute_drift_velocity_from_density(ctx):
+    ctx.result = cr_current.drift_velocity_from_density(
+        current_density=ctx.vars["current_density"],
+        number_density=ctx.vars["number_density"],
+        carrier_charge=ctx.vars["carrier_charge"],
+    )
+
+
+@when("the free electron number density is computed")
+@catch
+def compute_number_density(ctx):
+    ctx.result = cr_current.number_density(
+        mass_density=ctx.vars["mass_density"],
+        molar_mass=ctx.vars["molar_mass"],
+        free_electrons_per_atom=ctx.vars.get("free_electrons_per_atom", 1),
+    )
+
+
+@when("the resistance is computed")
+@catch
+def compute_resistance(ctx):
+    kwargs = {
+        "resistivity": ctx.vars["resistivity"],
+        "length": ctx.vars["length"],
+    }
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_resistance.resistance(**kwargs)
+
+
+@when("the resistivity is computed")
+@catch
+def compute_resistivity(ctx):
+    kwargs = {"resistance": ctx.vars["resistance"], "length": ctx.vars["length"]}
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_resistance.resistivity_from_resistance(**kwargs)
+
+
+@when("the length is computed")
+@catch
+def compute_length(ctx):
+    kwargs = {
+        "resistance": ctx.vars["resistance"],
+        "resistivity": ctx.vars["resistivity"],
+    }
+    if "area" in ctx.vars:
+        kwargs["area"] = ctx.vars["area"]
+    elif "diameter" in ctx.vars:
+        kwargs["diameter"] = ctx.vars["diameter"]
+    ctx.result = cr_resistance.length_from_resistance(**kwargs)
+
+
+@when("the resistance at the new temperature is computed")
+@catch
+def compute_resistance_at_temp(ctx):
+    ctx.result = cr_resistance.resistance_at_temperature(
+        resistance0=ctx.vars["resistance0"],
+        temp_coeff=ctx.vars["temp_coeff"],
+        temp0=ctx.vars["temp0"],
+        temperature=ctx.vars["temperature"],
+    )
+
+
+@when("the temperature for the target resistance is computed")
+@catch
+def compute_temperature_for_resistance(ctx):
+    ctx.result = cr_resistance.temperature_for_resistance(
+        resistance=ctx.vars["target_resistance"],
+        resistance0=ctx.vars["resistance0"],
+        temp_coeff=ctx.vars["temp_coeff"],
+        temp0=ctx.vars["temp0"],
+    )
+
+
+@when("the resistivity is computed from field and current density")
+@catch
+def compute_resistivity_from_field(ctx):
+    ctx.result = cr_resistance.resistivity_from_field_and_density(
+        electric_field=ctx.vars["electric_field"],
+        current_density=ctx.vars["current_density"],
+    )
+
+
+@when("the conductivity is computed")
+@catch
+def compute_conductivity(ctx):
+    ctx.result = cr_resistance.conductivity(resistivity=ctx.vars["resistivity"])
+
+
+@when("the resistance is computed from Ohm's law")
+@catch
+def compute_resistance_ohms(ctx):
+    ctx.result = cr_ohms_law.solve(
+        voltage=ctx.vars["voltage"], current=ctx.vars["current"]
+    ).resistance
+
+
+@when("the current is computed from Ohm's law")
+@catch
+def compute_current_ohms(ctx):
+    ctx.result = cr_ohms_law.solve(
+        voltage=ctx.vars["voltage"], resistance=ctx.vars["resistance"]
+    ).current
+
+
+@when("the voltage is computed from Ohm's law")
+@catch
+def compute_voltage_ohms(ctx):
+    ctx.result = cr_ohms_law.solve(
+        current=ctx.vars["current"], resistance=ctx.vars["resistance"]
+    ).voltage
+
+
+@when("the current through the heated resistor is computed")
+@catch
+def compute_current_heated(ctx):
+    R = cr_resistance.resistance_at_temperature(
+        resistance0=ctx.vars["resistance0"],
+        temp_coeff=ctx.vars["temp_coeff"],
+        temp0=ctx.vars["temp0"],
+        temperature=ctx.vars["temperature"],
+    )
+    ctx.result = cr_ohms_law.solve(voltage=ctx.vars["voltage"], resistance=R).current
+
+
+@when("the Ohm's law state is solved")
+@catch
+def solve_ohms_law(ctx):
+    kwargs = {}
+    for name in ("voltage", "current", "resistance"):
+        if name in ctx.vars:
+            kwargs[name] = ctx.vars[name]
+    ctx.result = cr_ohms_law.solve(**kwargs)
+
+
+@when("the electric power is computed")
+@catch
+def compute_electric_power(ctx):
+    ctx.result = cr_power.power(voltage=ctx.vars["voltage"], current=ctx.vars["current"])
+
+
+@when("the power dissipated is computed from current and resistance")
+@catch
+def compute_power_from_ir(ctx):
+    ctx.result = cr_power.power_from_current_resistance(
+        current=ctx.vars["current"], resistance=ctx.vars["resistance"]
+    )
+
+
+@when("the power dissipated is computed from voltage and resistance")
+@catch
+def compute_power_from_vr(ctx):
+    ctx.result = cr_power.power_from_voltage_resistance(
+        voltage=ctx.vars["voltage"], resistance=ctx.vars["resistance"]
+    )
+
+
+@when("the electrical energy is computed")
+@catch
+def compute_electrical_energy(ctx):
+    ctx.result = cr_power.energy(power=ctx.vars["power"], time=ctx.vars["time"])
+
+
+@when("the energy in kilowatt-hours is computed")
+@catch
+def compute_energy_kwh(ctx):
+    ctx.result = cr_power.energy_kwh(power=ctx.vars["power"], time=ctx.vars["time"])
+
+
+@when("the maximum voltage is computed")
+@catch
+def compute_max_voltage(ctx):
+    ctx.result = cr_power.max_voltage_for_power(
+        resistance=ctx.vars["resistance"], max_power=ctx.vars["max_power"]
+    )
+
+
+@when("the current is computed from power and voltage")
+@catch
+def compute_current_from_power(ctx):
+    ctx.result = cr_power.current_from_power_voltage(
+        power=ctx.vars["power"], voltage=ctx.vars["voltage"]
+    )
+
+
+@when("the resistance is computed from power and voltage")
+@catch
+def compute_resistance_from_power(ctx):
+    ctx.result = cr_power.resistance_from_power_voltage(
+        power=ctx.vars["power"], voltage=ctx.vars["voltage"]
     )
 
 
@@ -3979,6 +4246,24 @@ _RESULT_KEYS = {
     "the sphere-exterior field": lambda c: c.result,
     "the charge ratio": lambda c: c.result,
     "the density ratio": lambda c: c.result,
+    # -- book 2, ch. 9 current and resistance --
+    "the average current": lambda c: c.result,
+    "the charge": lambda c: c.result,
+    "the time": lambda c: c.result,
+    "the current density": lambda c: c.result,
+    "the current": lambda c: c.result,
+    "the drift velocity magnitude": lambda c: c.result,
+    "the number density": lambda c: c.result,
+    "the resistance": lambda c: c.result,
+    "the resistivity": lambda c: c.result,
+    "the length": lambda c: c.result,
+    "the temperature": lambda c: c.result,
+    "the conductivity": lambda c: c.result,
+    "the voltage": lambda c: c.result,
+    "the power": lambda c: c.result,
+    "the energy": lambda c: c.result,
+    "the energy in kilowatt-hours": lambda c: c.result,
+    "the maximum voltage": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -4153,3 +4438,15 @@ def check_material_sufficiency(ctx, verdict):
         f"expected material to be {verdict}, "
         f"but limit={ctx.result['limit']:~P} vs required={ctx.result['required']:~P}"
     )
+
+
+@then("the solution is consistent")
+def check_solution_consistent(ctx):
+    assert ctx.error is None, f"unexpected error: {ctx.error}"
+    result = ctx.result
+    # For a ResultTable from ohms_law.solve, verify V = I*R
+    if isinstance(result, dict) and all(k in result for k in ("voltage", "current", "resistance")):
+        V = result["voltage"]
+        I = result["current"]
+        R = result["resistance"]
+        _assert_close(V, I * R, approx=False)
