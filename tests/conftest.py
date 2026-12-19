@@ -79,6 +79,10 @@ from physcripts.second_law import entropy as sl_entropy
 from physcripts.electrostatics import charge_distribution as es_charge_distribution
 from physcripts.electrostatics import coulomb as es_coulomb
 from physcripts.electrostatics import field as es_field
+from physcripts.electric_potential import conductors as ep_conductors
+from physcripts.electric_potential import field_from_potential as ep_field_from_potential
+from physcripts.electric_potential import potential as ep_potential
+from physcripts.electric_potential import potential_energy as ep_potential_energy
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -1709,6 +1713,317 @@ def compute_line_charge_field(ctx):
 def compute_plane_charge_field(ctx):
     ctx.result = es_charge_distribution.field_from_infinite_plane(
         sigma=ctx.vars["sigma"],
+    )
+
+
+# ------------------------------------- book 2, ch. 7 electric potential ---
+
+@when("the electric potential energy of the two charges is computed")
+@catch
+def compute_potential_energy(ctx):
+    ctx.result = ep_potential_energy.potential_energy(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the change in potential energy is computed")
+@catch
+def compute_potential_energy_change(ctx):
+    ctx.result = ep_potential_energy.potential_energy_change(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r_initial=ctx.vars["r_initial"],
+        r_final=ctx.vars["r_final"],
+    )
+
+
+@when("the work done by the electric field is computed")
+@catch
+def compute_work_by_field(ctx):
+    ctx.result = ep_potential_energy.work_by_field(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r_initial=ctx.vars["r_initial"],
+        r_final=ctx.vars["r_final"],
+    )
+
+
+@when("the total potential energy of four charges at square vertices is computed")
+@catch
+def compute_square_potential_energy(ctx):
+    charges = [ctx.vars["q1"], ctx.vars["q2"], ctx.vars["q3"], ctx.vars["q4"]]
+    ctx.result = ep_potential_energy.system_potential_energy_square(
+        charges=charges,
+        side=ctx.vars["side"],
+    )
+
+
+@when("the potential difference is computed")
+@catch
+def compute_potential_difference(ctx):
+    ctx.result = ep_potential.potential_difference(
+        delta_U=ctx.vars["delta_U"],
+        charge=ctx.vars["q"],
+    )
+
+
+@when("the energy is computed")
+@catch
+def compute_energy(ctx):
+    ctx.result = ep_potential.energy_from_potential_difference(
+        charge=ctx.vars["q"],
+        delta_V=ctx.vars["delta_V"],
+    )
+
+
+@when("the charge moved is computed")
+@catch
+def compute_charge_moved(ctx):
+    power = ctx.vars["power"]
+    delta_V = ctx.vars["delta_V"]
+    time = ctx.vars["time"]
+    energy = power * time
+    ctx.result = energy / delta_V
+
+
+@when("the number of electrons is computed")
+@catch
+def compute_electron_count(ctx):
+    from physcripts.electrostatics import constants as es_constants
+    ctx.result = ctx.vars["charge"] / es_constants.ELEMENTARY_CHARGE
+
+
+@when("the energy in joules is computed")
+@catch
+def compute_energy_joules(ctx):
+    ctx.result = ep_potential.energy_from_eV(ctx.vars["energy_eV"])
+
+
+@when("the final speed from rest is computed")
+@catch
+def compute_final_speed(ctx):
+    ctx.result = ep_potential.speed_from_potential_difference(
+        mass=ctx.vars["m"],
+        charge=ctx.vars["q"],
+        delta_V=ctx.vars["delta_V"],
+    )
+
+
+@when("the maximum potential difference is computed")
+@catch
+def compute_max_potential_difference(ctx):
+    ctx.result = ep_potential.uniform_field_potential(
+        E=ctx.vars["E_max"],
+        d=ctx.vars["d"],
+    )
+
+
+@when("the uniform electric field is computed")
+@catch
+def compute_uniform_field(ctx):
+    ctx.result = ep_potential.uniform_field_from_potential(
+        delta_V=ctx.vars["delta_V"],
+        d=ctx.vars["d"],
+    )
+
+
+@when("the force on the charge is computed")
+@catch
+def compute_force_on_charge(ctx):
+    ctx.result = ep_potential.force_in_field(
+        charge=ctx.vars["q"],
+        E=ctx.vars["E"],
+    )
+
+
+@when("the potential difference across the distance is computed")
+@catch
+def compute_potential_diff_across_distance(ctx):
+    ctx.result = ep_potential.uniform_field_potential(
+        E=ctx.vars["E"],
+        d=ctx.vars["d"],
+    )
+
+
+@when("the electric potential at the point is computed")
+@catch
+def compute_point_charge_potential(ctx):
+    ctx.result = ep_potential.potential_from_point_charge(
+        charge=ctx.vars["q"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the charge on the sphere is computed")
+@catch
+def compute_sphere_charge(ctx):
+    ctx.result = ep_potential.charge_from_potential(
+        potential=ctx.vars["V"],
+        r=ctx.vars["R"],
+    )
+
+
+@when("the net electric potential is computed")
+@catch
+def compute_net_potential(ctx):
+    pairs = [
+        (ctx.vars["q1"], ctx.vars["r1"]),
+        (ctx.vars["q2"], ctx.vars["r2"]),
+    ]
+    ctx.result = ep_potential.net_potential_from_point_charges(pairs)
+
+
+@when("the dipole moment is computed")
+@catch
+def compute_dipole_moment(ctx):
+    ctx.result = ep_potential.dipole_moment(
+        charge=ctx.vars["q"],
+        separation=ctx.vars["d"],
+    )
+
+
+@when("the dipole potential is computed")
+@catch
+def compute_dipole_potential(ctx):
+    ctx.result = ep_potential.dipole_potential(
+        p=ctx.vars["p"],
+        r=ctx.vars["r"],
+        theta=ctx.vars["theta"],
+    )
+
+
+@when("the potential on the ring axis is computed")
+@catch
+def compute_ring_potential(ctx):
+    ctx.result = ep_potential.potential_from_ring_charge(
+        charge=ctx.vars["Q"],
+        radius=ctx.vars["R"],
+        z=ctx.vars["z"],
+    )
+
+
+@when("the potential on the disk axis is computed")
+@catch
+def compute_disk_potential(ctx):
+    ctx.result = ep_potential.potential_from_disk_charge(
+        sigma=ctx.vars["sigma"],
+        radius=ctx.vars["R"],
+        z=ctx.vars["z"],
+    )
+
+
+@when("the potential of the infinite line is computed")
+@catch
+def compute_infinite_line_potential(ctx):
+    ctx.result = ep_potential.potential_from_infinite_line(
+        lambda_=ctx.vars["lambda"],
+        r=ctx.vars["r"],
+        r_ref=ctx.vars["r_ref"],
+    )
+
+
+@when("the potential of the finite line is computed")
+@catch
+def compute_finite_line_potential(ctx):
+    ctx.result = ep_potential.potential_from_finite_line(
+        lambda_=ctx.vars["lambda"],
+        length=ctx.vars["L"],
+        x=ctx.vars["x"],
+    )
+
+
+@when("the uniform electric field magnitude is computed")
+@catch
+def compute_uniform_field_magnitude(ctx):
+    ctx.result = ep_field_from_potential.field_from_potential_uniform(
+        delta_V=ctx.vars["delta_V"],
+        d=ctx.vars["d"],
+    )
+
+
+@when("the field from the point-charge potential is computed")
+@catch
+def compute_field_from_point_potential(ctx):
+    ctx.result = ep_field_from_potential.field_from_point_charge_potential(
+        charge=ctx.vars["q"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the field on the ring axis from the potential is computed")
+@catch
+def compute_ring_field_from_potential(ctx):
+    ctx.result = ep_field_from_potential.field_on_ring_axis_from_potential(
+        charge=ctx.vars["Q"],
+        radius=ctx.vars["R"],
+        z=ctx.vars["z"],
+    )
+
+
+@when("the potential at the sphere surface is computed")
+@catch
+def compute_sphere_surface_potential(ctx):
+    ctx.result = ep_conductors.sphere_surface_potential(
+        charge=ctx.vars["q"],
+        radius=ctx.vars["R"],
+    )
+
+
+@when("the potential inside the sphere is computed")
+@catch
+def compute_sphere_interior_potential(ctx):
+    ctx.result = ep_conductors.sphere_interior_potential(
+        charge=ctx.vars["q"],
+        radius=ctx.vars["R"],
+    )
+
+
+@when("the potential outside the sphere is computed")
+@catch
+def compute_sphere_exterior_potential(ctx):
+    ctx.result = ep_conductors.sphere_exterior_potential(
+        charge=ctx.vars["q"],
+        radius=ctx.vars["R"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the field inside the sphere is computed")
+@catch
+def compute_sphere_interior_field(ctx):
+    ctx.result = ep_conductors.sphere_interior_field(
+        charge=ctx.vars["q"],
+        radius=ctx.vars["R"],
+    )
+
+
+@when("the field outside the sphere is computed")
+@catch
+def compute_sphere_exterior_field(ctx):
+    ctx.result = ep_conductors.sphere_exterior_field(
+        charge=ctx.vars["q"],
+        radius=ctx.vars["R"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the charge ratio q1/q2 is computed")
+@catch
+def compute_charge_ratio(ctx):
+    ctx.result = ep_conductors.charge_ratio_connected_spheres(
+        radius1=ctx.vars["R1"],
+        radius2=ctx.vars["R2"],
+    )
+
+
+@when("the surface charge density ratio sigma1/sigma2 is computed")
+@catch
+def compute_density_ratio(ctx):
+    ctx.result = ep_conductors.surface_charge_density_ratio_connected_spheres(
+        radius1=ctx.vars["R1"],
+        radius2=ctx.vars["R2"],
     )
 
 
@@ -3631,6 +3946,39 @@ _RESULT_KEYS = {
     "the volume charge density": lambda c: c.result,
     "the field from the line charge": lambda c: c.result,
     "the field from the plane": lambda c: c.result,
+    # -- book 2, ch. 7 electric potential --
+    "the electric potential energy": lambda c: c.result,
+    "the electric potential energy change": lambda c: c.result,
+    "the work by the field": lambda c: c.result,
+    "the potential difference": lambda c: c.result,
+    "the battery energy": lambda c: c.result,
+    "the charge moved": lambda c: c.result,
+    "the electron count": lambda c: c.result,
+    "the energy in joules": lambda c: c.result,
+    "the speed from rest": lambda c: c.result,
+    "the maximum potential difference": lambda c: c.result,
+    "the uniform electric field": lambda c: c.result,
+    "the force on the charge": lambda c: c.result,
+    "the point-charge potential": lambda c: c.result,
+    "the sphere charge": lambda c: c.result,
+    "the net potential": lambda c: c.result,
+    "the dipole moment": lambda c: c.result,
+    "the dipole potential": lambda c: c.result,
+    "the ring-axis potential": lambda c: c.result,
+    "the disk-axis potential": lambda c: c.result,
+    "the infinite-line potential": lambda c: c.result,
+    "the finite-line potential": lambda c: c.result,
+    "the uniform field magnitude": lambda c: c.result,
+    "the point-charge field": lambda c: c.result,
+    "the ring-axis field": lambda c: c.result,
+    "the potential difference across the distance": lambda c: c.result,
+    "the sphere-surface potential": lambda c: c.result,
+    "the sphere-interior potential": lambda c: c.result,
+    "the sphere-exterior potential": lambda c: c.result,
+    "the sphere-interior field": lambda c: c.result,
+    "the sphere-exterior field": lambda c: c.result,
+    "the charge ratio": lambda c: c.result,
+    "the density ratio": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
