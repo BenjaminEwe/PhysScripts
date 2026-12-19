@@ -2,6 +2,7 @@
 
 
 from ..errors import ZeroIntervalError
+from ..results import ResultTable
 from ..units import Q_, q
 from . import vectors
 from ..kinematics_1d import instantaneous as _inst1d
@@ -50,9 +51,9 @@ def decompose(velocity, acceleration):
     a_par = sum((ac * vh for ac, vh in zip(a, vhat)), Q_(0, a[0].units))
     tangential = tuple(vh * a_par for vh in vhat)
     radial = tuple(ac - t for ac, t in zip(a, tangential))
-    return {
+    return ResultTable({
         "tangential": tangential,
         "radial": radial,
         "tangential_magnitude": vectors.magnitude(tangential),
         "radial_magnitude": vectors.magnitude(radial),
-    }
+    })

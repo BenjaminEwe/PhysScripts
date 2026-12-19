@@ -13,6 +13,7 @@ motion) oscillates with
 import math
 
 from ..errors import UnreachableError
+from ..results import ResultTable
 from ..units import Q_, q
 from ._validate import positive
 
@@ -78,11 +79,11 @@ def evaluate(amplitude, angular_frequency, phase_constant, t):
     phi = q(phase_constant).to_base_units()
     t_q = q(t).to_base_units()
     angle = (w * t_q + phi).magnitude
-    return {
+    return ResultTable({
         "position": a * math.cos(angle),
         "velocity": -a * w * math.sin(angle),
         "acceleration": -w**2 * a * math.cos(angle),
-    }
+    })
 
 
 def max_speed(amplitude, angular_frequency):

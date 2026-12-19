@@ -14,10 +14,13 @@ from .errors import (
     ZeroIntervalError,
 )
 from .measurement import Measurement
+from .results import ResultTable, Table
 from .units import Q_, q, ureg
 
 __all__ = [
     "Measurement",
+    "ResultTable",
+    "Table",
     "PhyscriptsError",
     "InconsistentDataError",
     "InsufficientDataError",

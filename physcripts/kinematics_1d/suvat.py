@@ -24,6 +24,7 @@ import math
 from dataclasses import dataclass
 
 from ..errors import InconsistentDataError, InsufficientDataError, UnreachableError
+from ..results import ResultMixin
 from ..units import Q_, q, ureg
 
 _KEYS = ("x0", "x", "v0", "v", "a", "t")
@@ -42,7 +43,7 @@ _ABS_TOL = 1e-9
 
 
 @dataclass(frozen=True)
-class Solution:
+class Solution(ResultMixin):
     """A complete constant-acceleration motion. All attributes are Quantities."""
 
     x0: Q_

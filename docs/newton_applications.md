@@ -171,101 +171,97 @@ centripetal.banked_angle(radius="500.0 m", speed="25.0 m/s")
 
 ## Drag and Terminal Speed
 
-The force helpers return drag magnitudes for nonnegative speeds. Linear drag is
-$F_d = bv$, quadratic drag is $F_d = \tfrac12\rho C_d A v^2$, and Stokes drag
-for a sphere is $F_d = 6\pi\eta r v$.
+The unified helpers return drag magnitudes for nonnegative speeds. Linear drag
+is $F_d = bv$, quadratic drag is $F_d = \tfrac12\rho C_d A v^2$, and Stokes
+drag for a sphere is $F_d = 6\pi\eta r v$. A linear coefficient has units of
+kg/s; a quadratic coefficient is dimensionless.
 
-### drag.linear_force
+### drag.force
 
-Linear drag magnitude $F_d = bv$.
+Calculate a force or infer a missing variable from a sufficient combination of
+inputs. The model is inferred from the variables where possible, or can be
+specified explicitly. The result is a `ResultTable`: use either `result.force`
+or `result["force"]`. Jupyter displays the complete result as a table.
 
 ```python
-drag.linear_force(speed="10.0 m/s", drag_coefficient="2.0 kg/s")
-# Quantity(20.0, "kilogram * meter / second ** 2")  (≈ 20 N)
+result = drag.force(speed="10.0 m/s", drag_coefficient="2.0 kg/s")
+result.force
+# Quantity(20.0, "newton")
+
+inferred = drag.force(speed="10.0 m/s", force="20 N", model="linear")
+inferred.drag_coefficient
+# Quantity(2.0, "kilogram / second")
 ```
 
-### drag.quadratic_force
+For quadratic drag, any four independent values from `speed`, `air_density`,
+`drag_coefficient`, `area`, and `force` are sufficient. For Stokes drag, any
+three independent values from `speed`, `radius`, `viscosity`, and `force` are
+sufficient. Missing input raises `InsufficientDataError` with the usable
+combinations. Extra input is checked against the equation; contradictory input
+raises `InconsistentDataError`.
 
-Quadratic drag magnitude $F_d = \tfrac12\rho C_d A v^2$.
+### drag.terminal_speed
 
-```python
-drag.quadratic_force(speed="50.0 m/s", air_density="1.2 kg/m**3", drag_coefficient=0.7, area="0.5 m**2")
-# Quantity(525.0, "kilogram * meter / second ** 2")  (≈ 525 N)
-```
-
-### drag.stokes_force
-
-Stokes drag magnitude for a spherical object, $F_d = 6\pi\eta r v$.
-
-```python
-drag.stokes_force(speed="0.01 m/s", radius="0.001 m", viscosity="0.001 kg/(m*s)")
-# Quantity(1.884955592153876e-07, "kilogram * meter / second ** 2")
-```
-
-### drag.terminal_speed_linear
-
-Terminal speed for linear drag, $v_t = mg/b$. The drag coefficient must be
-positive; zero drag does not have a finite terminal speed.
+Solve terminal equilibrium using $F_d=F_{\\mathrm{drag}}(v_t)$ and $F_d=mg$.
+The result contains the complete terminal state, not just one isolated value.
+The gravitational acceleration defaults to 9.81 m/s² only when it cannot be
+inferred from the supplied data.
 
 ```python
-drag.terminal_speed_linear(mass="2.0 kg", drag_coefficient="4.0 kg/s")
+terminal = drag.terminal_speed(mass="2.0 kg", drag_coefficient="4.0 kg/s")
+terminal.terminal_speed
 # Quantity(4.905, "meter / second")
+terminal.force
+# Quantity(19.62, "newton")
+
+inferred = drag.terminal_speed(
+    mass="2.0 kg", terminal_speed="4.905 m/s", model="linear"
+)
+inferred.drag_coefficient
+# Quantity(4.0, "kilogram / second")
 ```
 
-### drag.terminal_speed_quadratic
+The same operation supports quadratic and Stokes models. If several physically
+feasible solutions exist, a list of result tables is returned; negative roots
+are discarded. Zero drag does not have a finite terminal speed.
 
-Terminal speed for quadratic drag,
-$v_t = \sqrt{2mg/(\rho C_d A)}$.
+### drag.motion
 
-```python
-drag.terminal_speed_quadratic(mass="85.0 kg", air_density="1.2 kg/m**3", drag_coefficient=0.7, area="0.5 m**2")
-# Quantity(63.013603973382494, "meter / second")
-```
-
-### drag.terminal_speed_stokes
-
-Terminal speed for Stokes drag, $v_t = mg/(6\pi\eta r)$. Buoyancy is not
-included.
-
-```python
-drag.terminal_speed_stokes(mass="0.001 kg", radius="0.001 m", viscosity="0.1 kg/(m*s)")
-# Quantity(5.204366639104978, "meter / second")
-```
-
-### drag.linear_decay_velocity
-
-Velocity of a coasting object under linear drag, $v = v_0e^{-bt/m}$.
+Return velocity, position, distance, drag force, and other derived quantities
+for linear-drag motion in one table. A sufficient subset of the state variables
+can be supplied and missing values inferred; defaults are used only when needed.
+`mode="coast"` uses $v=v_0e^{-bt/m}$; `mode="fall"` uses downward-positive
+motion with gravity and includes terminal speed. Physically impossible inverse
+inputs raise `UnreachableError`, while contradictory extra values raise
+`InconsistentDataError`.
 
 ```python
-drag.linear_decay_velocity(initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s")
+motion = drag.motion(
+    initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s"
+)
+motion.velocity
 # Quantity(2.6812801841425573, "meter / second")
-```
-
-### drag.linear_decay_position
-
-Distance travelled by a coasting object under linear drag,
-$x = (mv_0/b)(1-e^{-bt/m})$.
-
-```python
-drag.linear_decay_position(initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s")
+motion.distance
 # Quantity(32.96799539643607, "meter")
-```
 
-### drag.linear_fall_velocity
-
-Downward velocity of a falling object with linear drag,
-$v(t) = v_t + (v_0-v_t)e^{-bt/m}$. The positive direction is downward.
-
-```python
-drag.linear_fall_velocity(mass="2.0 kg", drag_coefficient="4.0 kg/s", t="1.0 s", initial_speed="0 m/s")
+falling = drag.motion(mass="2.0 kg", drag_coefficient="4.0 kg/s", t="1.0 s", mode="fall")
+falling.velocity
 # Quantity(4.241180435724415, "meter / second")
 ```
+
+Optional output values passed to `motion` are verified rather than ignored.
+The older `linear_force`, `quadratic_force`, `stokes_force`,
+`terminal_speed_linear`, `terminal_speed_quadratic`, `terminal_speed_stokes`,
+`linear_decay_velocity`, `linear_decay_position`, and `linear_fall_velocity`
+names remain as thin adapters for existing notebooks; they contain no separate
+physics implementations.
 
 ## Limitations and Assumptions
 
 * Strings and pulleys in the connected-system helpers are ideal.
-* Friction coefficients and drag coefficients are dimensionless; normal forces,
-  densities, areas, and viscosities must have compatible units.
+* Friction coefficients and quadratic drag coefficients are dimensionless;
+  linear drag coefficients have units of kg/s. Normal forces, densities, areas,
+  and viscosities must have compatible units.
 * The terminal-speed formulas neglect buoyancy. The quadratic-drag helpers
   calculate force and terminal speed, not a general time-dependent trajectory.
 * The linear falling-object helper takes downward as positive and does not
@@ -296,9 +292,10 @@ its velocity and distance after 10.0 s are:
 ```python
 from physcripts.newton_applications import drag
 
-drag.linear_decay_velocity(initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s")
+boat = drag.motion(initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s")
+boat.velocity
 # Quantity(2.6812801841425573, "meter / second")
 
-drag.linear_decay_position(initial_speed="4.0 m/s", drag_coefficient="0.4 kg/s", mass="10.0 kg", t="10.0 s")
+boat.distance
 # Quantity(32.96799539643607, "meter")
 ```

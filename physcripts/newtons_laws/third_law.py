@@ -10,6 +10,7 @@ $$F_{c,i} = F \\\\, \\\\frac{m_{i+1} + \\\\dots + m_n}{m_1 + \\\\dots + m_n}.$$
 """
 
 from ..errors import PhyscriptsError
+from ..results import ResultTable
 from ..units import q
 from ._validate import nonnegative, positive
 
@@ -34,4 +35,4 @@ def pushed_row(applied_force, masses):
     for m in validated[:-1]:
         remaining -= m.magnitude
         contacts.append(f.to_base_units() * (remaining / total))
-    return {"acceleration": acceleration, "contact_forces": contacts}
+    return ResultTable({"acceleration": acceleration, "contact_forces": contacts})

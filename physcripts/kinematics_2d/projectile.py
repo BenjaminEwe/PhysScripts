@@ -11,6 +11,7 @@ ignored. ``g`` defaults to 9.81 m/s^2 and is always an explicit parameter
 import math
 
 from ..errors import PhyscriptsError, UnreachableError
+from ..results import ResultTable
 from ..units import Q_, q
 from ..kinematics_1d.freefall import DEFAULT_G
 
@@ -38,12 +39,12 @@ def state(t, launch_speed, launch_angle, g=DEFAULT_G, launch_height=Q_(0, "m")):
     """
     vx0, vy0, g_q, h = _parts(launch_speed, launch_angle, g, launch_height)
     t_q = q(t)
-    return {
+    return ResultTable({
         "x": vx0 * t_q,
         "y": h + vy0 * t_q - g_q * t_q**2 / 2,
         "vx": vx0,
         "vy": vy0 - g_q * t_q,
-    }
+    })
 
 
 def time_of_flight(launch_speed, launch_angle, g=DEFAULT_G, launch_height=Q_(0, "m")):

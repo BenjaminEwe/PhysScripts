@@ -9,6 +9,7 @@ perpendicular to the plane, the normal force is $N = m g \\\\cos\\\\theta$.
 import math
 
 from ..errors import PhyscriptsError
+from ..results import ResultTable
 from ..units import q
 from ._validate import in_unit, positive
 from .weight import _g
@@ -35,10 +36,10 @@ def weight_components(mass, angle, g=None):
     theta = _angle(angle)
     g_q = _g(g)
     w = m * g_q
-    return {
+    return ResultTable({
         "parallel": w * math.sin(theta.magnitude),
         "perpendicular": w * math.cos(theta.magnitude),
-    }
+    })
 
 
 def normal_force(mass, angle=0.0, g=None):

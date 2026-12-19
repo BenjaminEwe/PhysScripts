@@ -2,6 +2,7 @@ r"""Relations between angular and translational quantities (ch. 10.3)."""
 
 import math
 
+from ..results import ResultTable
 from ..units import Q_
 from ..kinematics_2d import circular
 from ._validate import angle, angular_acceleration, angular_velocity, quantity
@@ -62,14 +63,14 @@ def total_acceleration(radius, angular_velocity_value, angular_acceleration_valu
     a_c = centripetal_acceleration(radius, angular_velocity_value)
     at_value = a_t.to("meter / second**2").magnitude
     ac_value = a_c.to("meter / second**2").magnitude
-    return {
+    return ResultTable({
         "tangential": a_t,
         "centripetal": a_c,
         "tangential_magnitude": abs(a_t),
         "centripetal_magnitude": a_c,
         "magnitude": Q_(math.hypot(at_value, ac_value), "meter / second**2"),
         "direction": Q_(math.atan2(at_value, ac_value), "radian"),
-    }
+    })
 
 
 __all__ = [

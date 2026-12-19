@@ -8,6 +8,7 @@ the two wires pulling outward and upward from the suspended object.
 import math
 
 from ..errors import PhyscriptsError
+from ..results import ResultTable
 from ._validate import angle, gravity, positive
 
 
@@ -34,10 +35,10 @@ def suspended_tensions(mass, left_angle, right_angle, g=None):
     weight = m * gravity(g)
     left_tension = weight * math.cos(right.magnitude) / denominator
     right_tension = weight * math.cos(left.magnitude) / denominator
-    return {
+    return ResultTable({
         "left": left_tension.to_base_units(),
         "right": right_tension.to_base_units(),
-    }
+    })
 
 
 def attached_blocks(surface_mass, hanging_mass, g=None):
@@ -51,10 +52,10 @@ def attached_blocks(surface_mass, hanging_mass, g=None):
     g_q = gravity(g)
     acceleration = m_hanging * g_q / (m_surface + m_hanging)
     tension = m_surface * acceleration
-    return {
+    return ResultTable({
         "acceleration": acceleration.to("m/s**2"),
         "tension": tension.to_base_units(),
-    }
+    })
 
 
 def atwood_machine(mass1, mass2, g=None):
@@ -68,7 +69,7 @@ def atwood_machine(mass1, mass2, g=None):
     g_q = gravity(g)
     acceleration = abs(m1 - m2) * g_q / (m1 + m2)
     tension = 2 * m1 * m2 * g_q / (m1 + m2)
-    return {
+    return ResultTable({
         "acceleration": acceleration.to("m/s**2"),
         "tension": tension.to_base_units(),
-    }
+    })

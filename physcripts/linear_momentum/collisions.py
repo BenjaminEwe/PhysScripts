@@ -1,6 +1,7 @@
 """Conservation of momentum and collision models (OpenStax vol. 1, ch. 9.3–9.5)."""
 
 from ..errors import InconsistentDataError, InsufficientDataError, PhyscriptsError
+from ..results import ResultTable
 from ..units import Q_
 from . import momentum as momentum_module
 from ._validate import (
@@ -77,7 +78,7 @@ def perfectly_inelastic(masses, initial_velocities):
         raise PhyscriptsError("perfectly inelastic collision produced negative energy loss")
     if loss.magnitude < 0:
         loss = Q_(0.0, "J")
-    return {"velocity": common_velocity, "kinetic_energy_loss": loss}
+    return ResultTable({"velocity": common_velocity, "kinetic_energy_loss": loss})
 
 
 def elastic_1d(mass1, mass2, initial_velocity1, initial_velocity2):
@@ -119,10 +120,10 @@ def explosion_from_energy(masses, total_kinetic_energy):
     v1 = -(m2 / total) * relative_speed
     v2 = (m1 / total) * relative_speed
     energies = (_kinetic_energy_one(m1, v1), _kinetic_energy_one(m2, v2))
-    return {
+    return ResultTable({
         "velocities": (v1.to("m/s"), v2.to("m/s")),
         "kinetic_energies": tuple(energy_value.to("J") for energy_value in energies),
-    }
+    })
 
 
 def remaining_velocity(masses, initial_velocities, final_masses, final_velocities):
