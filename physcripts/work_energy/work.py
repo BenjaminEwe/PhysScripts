@@ -7,6 +7,7 @@ adaptive Simpson integration; it does not require a network or extra package.
 
 import math
 
+from .._integrate import adaptive_simpson
 from ..errors import PhyscriptsError
 from ..kinematics_2d.vectors import check_same_length
 from ..units import Q_
@@ -122,42 +123,16 @@ def variable(force, initial_position, final_position):
 
     a = start.to("m").magnitude
     b = end.to("m").magnitude
-    fa = _force_value(force, start).magnitude
-    fb = _force_value(force, end).magnitude
-    midpoint = Q_((a + b) / 2, "m")
-    fm = _force_value(force, midpoint).magnitude
+    def integrand(position_m):
+        return _force_value(force, Q_(position_m, "m")).magnitude
 
-    def simpson(left, right, f_left, f_mid, f_right):
-        return (right - left) * (f_left + 4 * f_mid + f_right) / 6
-
-    whole = simpson(a, b, fa, fm, fb)
-    tolerance = 1e-9
-
-    def integrate(left, right, f_left, f_mid, f_right, estimate, depth):
-        middle = (left + right) / 2
-        left_mid = (left + middle) / 2
-        right_mid = (middle + right) / 2
-        f_left_mid = _force_value(force, Q_(left_mid, "m")).magnitude
-        f_right_mid = _force_value(force, Q_(right_mid, "m")).magnitude
-        left_estimate = simpson(left, middle, f_left, f_left_mid, f_mid)
-        right_estimate = simpson(middle, right, f_mid, f_right_mid, f_right)
-        refined = left_estimate + right_estimate
-        delta = refined - estimate
-        scale = max(1.0, abs(estimate))
-        if abs(delta) <= 15 * tolerance * scale:
-            return refined + delta / 15
-        if depth <= 0:
-            raise PhyscriptsError(
-                "variable-force integration did not converge; "
-                "check the force function or shorten the interval"
-            )
-        return integrate(
-            left, middle, f_left, f_left_mid, f_mid,
-            left_estimate, depth - 1,
-        ) + integrate(
-            middle, right, f_mid, f_right_mid, f_right,
-            right_estimate, depth - 1,
-        )
-
-    result = integrate(a, b, fa, fm, fb, whole, 20)
+    result = adaptive_simpson(
+        integrand,
+        a,
+        b,
+        nonconvergence_message=(
+            "variable-force integration did not converge; "
+            "check the force function or shorten the interval"
+        ),
+    )
     return Q_(result, "J")
