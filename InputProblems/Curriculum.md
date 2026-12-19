@@ -33,6 +33,10 @@ OpenStax University Physics 2:
 * 4 The Second Law of Thermodynamics
 * 5 Electric Charges and Fields
 
+Other:
+
+* FlyWheels (thin-ring approximation; see `flyWheels.md` for design notes)
+
 OpenStax University Physics 1:
 
 * 3 Motion Along a Straight Line
