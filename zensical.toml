@@ -33,6 +33,7 @@ nav = [
   { "Current and Resistance" = "current_resistance.md" },
   { "Direct-Current Circuits" = "direct_current.md" },
   { "Magnetic Forces and Fields" = "magnetic_forces.md" },
+  { "Sources of Magnetic Fields" = "magnetic_sources.md" },
   { "Flywheel Energy Storage" = "flywheels.md" },
 ]
 
