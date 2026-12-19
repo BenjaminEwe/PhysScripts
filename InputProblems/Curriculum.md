@@ -12,11 +12,12 @@ You may read the books either by
 
 You may start by considering the problems in the `/InputProblems/ProblemSets` directory. Some of them have attached answers.
 
+Note parenthesis restrict whcich sub-chapters we actually care about. Omit the stuff outside of it
+
 # To Do
 
 OpenStax University Physics 2:
 
-* 10 Direct-Current Circuits (10.1)
 * 11 Magnetic Forces and Fields (11.1–11.7)
 * 12 Sources of Magnetic Fields (12.1–12.4, 12.6–12.7)
 * 13 Electromagnetic Induction (13.1–13.4)
@@ -32,6 +33,7 @@ OpenStax University Physics 2:
 * 5 Electric Charges and Fields
 * 7 Electric Potential
 * 9 Current and Resistance
+* 10 Direct-Current Circuits (10.1)
 
 Other:
 

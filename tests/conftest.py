@@ -87,6 +87,7 @@ from physcripts.current_resistance import current as cr_current
 from physcripts.current_resistance import ohms_law as cr_ohms_law
 from physcripts.current_resistance import power as cr_power
 from physcripts.current_resistance import resistance as cr_resistance
+from physcripts.direct_current import emf as dc_emf
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -2294,6 +2295,25 @@ def compute_resistance_from_power(ctx):
     )
 
 
+# ------------------------------------- book 2, ch. 10 direct current ---------
+
+@when("the battery circuit is solved")
+@catch
+def solve_battery_circuit(ctx):
+    kwargs = {}
+    for name in (
+        "emf",
+        "internal_resistance",
+        "load_resistance",
+        "current",
+        "terminal_voltage",
+        "power",
+    ):
+        if name in ctx.vars:
+            kwargs[name] = ctx.vars[name]
+    ctx.result = dc_emf.solve(**kwargs)
+
+
 # ------------------------------------------------- ch. 4 kinematics 2D/3D ---
 
 @when(parsers.re(r"^the displacement vector between the positions is computed$"))
@@ -4264,6 +4284,13 @@ _RESULT_KEYS = {
     "the energy": lambda c: c.result,
     "the energy in kilowatt-hours": lambda c: c.result,
     "the maximum voltage": lambda c: c.result,
+    # -- book 2, ch. 10 direct current --
+    "the battery current": lambda c: c.result.current,
+    "the terminal voltage": lambda c: c.result.terminal_voltage,
+    "the load resistance": lambda c: c.result.load_resistance,
+    "the internal resistance": lambda c: c.result.internal_resistance,
+    "the emf": lambda c: c.result.emf,
+    "the load power": lambda c: c.result.power,
 }
 
 _GENERIC_THEN = parsers.re(
@@ -4450,3 +4477,16 @@ def check_solution_consistent(ctx):
         I = result["current"]
         R = result["resistance"]
         _assert_close(V, I * R, approx=False)
+    # For a ResultTable from direct_current.emf.solve, verify V = ε − I·r and V = I·R
+    if isinstance(result, dict) and all(
+        k in result
+        for k in ("emf", "internal_resistance", "current", "terminal_voltage")
+    ):
+        E = result["emf"]
+        r = result["internal_resistance"]
+        I = result["current"]
+        V = result["terminal_voltage"]
+        _assert_close(V, E - I * r, approx=False)
+        if "load_resistance" in result:
+            R = result["load_resistance"]
+            _assert_close(V, I * R, approx=False)
