@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 2:
 
-* 9 Current and Resistance (9.1–9.5)
 * 10 Direct-Current Circuits (10.1)
 * 11 Magnetic Forces and Fields (11.1–11.7)
 * 12 Sources of Magnetic Fields (12.1–12.4, 12.6–12.7)
@@ -32,6 +31,7 @@ OpenStax University Physics 2:
 * 4 The Second Law of Thermodynamics
 * 5 Electric Charges and Fields
 * 7 Electric Potential
+* 9 Current and Resistance
 
 Other:
 

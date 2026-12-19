@@ -288,3 +288,42 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
 * Qualitative subparts of otherwise numerical problems are not standalone test
   scenarios. Their computable numerical portions are covered by the general
   functions.
+
+## University Physics 2, Chapter 9 (Current and Resistance) evaluation notes
+
+### Covered textbook computations
+
+* Examples 9.1–9.4 (average current, drift velocity, current density) and
+  Example 9.8 (Ohm's law with temperature-dependent resistance) are represented
+  by the current, drift-velocity, current-density, and Ohm's-law scenarios.
+* The scriptable end-of-chapter problems are covered through the corresponding
+  general relations rather than by duplicating every numerical problem. This
+  includes resistance from geometry, temperature-dependent resistance,
+  power dissipated by resistors, and energy consumption.
+
+### Not relevant for scripting / re-routed
+
+* Conceptual Questions 1–12 ask for explanations, classifications, or
+  qualitative comparisons rather than a numerical result.
+* Problems 21–22 (Van de Graaff generator, CRT electron beam) require relativistic
+  kinetic energy and particle-beam physics beyond this chapter's scope; the
+  current-from-charge-rate relation is covered generally.
+* Problems 24–27 (time-dependent current from charge functions) require
+  differentiation of supplied functions. The instantaneous-current concept
+  ($I = dQ/dt$) is not implemented as a separate solver; the average-current
+  relation covers the scriptable core.
+* Problems 30–32 (proton beam, radial current-density profiles) require
+  vector calculus or integration over non-uniform current distributions.
+  The uniform current-density relation $J = I/A$ is covered.
+* Problems 53–54 (estimating resistance from tabulated V–I data) require
+  linear regression or graph analysis. The Ohm's-law solver covers the
+  underlying $V = IR$ relation with explicit values.
+* Problem 61 (transmission-line power loss) requires series-circuit analysis
+  with multiple resistances, which belongs to chapter 10 (Direct-Current
+  Circuits).
+* Problems 63–68 (superconductors, thermistors, wire drawing) involve
+  qualitative reasoning or chapter 9.6 material (superconductivity) that is
+  not a numerical computation.
+* The exam PDFs in `InputProblems/ProblemSets/` are image-based (no text
+  layer); no exam problems could be extracted for this chapter. Textbook
+  examples and end-of-chapter problems were used instead.

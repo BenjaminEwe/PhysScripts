@@ -30,6 +30,7 @@ nav = [
   { "Second Law of Thermodynamics" = "second_law.md" },
   { "Electric Charges and Fields" = "electric_charges.md" },
   { "Electric Potential" = "electric_potential.md" },
+  { "Current and Resistance" = "current_resistance.md" },
   { "Flywheel Energy Storage" = "flywheels.md" },
 ]
 
