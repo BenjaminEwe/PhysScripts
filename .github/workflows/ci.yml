@@ -7,6 +7,9 @@ name: CI
 #   - release: build the package, run the tests once more on the pull
 #              request's merge commit, and publish a GitHub release --
 #              only after both `test` and `docs` have succeeded.
+#   - auto-merge: enable GitHub auto-merge on the pull request once the
+#              release job succeeds, so the PR merges automatically when
+#              all required status checks pass.
 #
 # GitHub required status checks gate merging on "pytest (Python 3.12)",
 # "pytest (Python 3.13)", "pytest (Python 3.14)", "Build Zensical site" and
@@ -23,6 +26,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -156,3 +160,20 @@ jobs:
           gh release view "$TAG" --json body --jq .body > notes.md
           printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$TAG" >> notes.md
           gh release edit "$TAG" --notes-file notes.md
+
+  auto-merge:
+    name: Enable auto-merge
+    needs: release
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge via GraphQL
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f query='
+          mutation($prId: ID!) {
+            enablePullRequestAutoMerge(input: {pullRequestId: $prId, mergeMethod: SQUASH}) {
+              pullRequest { number state }
+            }
+          }' -F prId="${{ toJSON(github.event.pull_request.node_id) }}"

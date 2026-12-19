@@ -76,6 +76,9 @@ from physcripts.first_law import work as fl_work
 from physcripts.second_law import carnot as sl_carnot
 from physcripts.second_law import engines as sl_engines
 from physcripts.second_law import entropy as sl_entropy
+from physcripts.electrostatics import charge_distribution as es_charge_distribution
+from physcripts.electrostatics import coulomb as es_coulomb
+from physcripts.electrostatics import field as es_field
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -1581,6 +1584,131 @@ def compute_entropy_temperature_change(ctx):
         specific_heat=ctx.vars["specific_heat"],
         initial_temperature=ctx.vars["initial_temperature"],
         final_temperature=ctx.vars["final_temperature"],
+    )
+
+
+# ------------------------------------- book 2, ch. 5 electric charges ---
+
+@when("the Coulomb force between the two charges is computed")
+@catch
+def compute_coulomb_force(ctx):
+    ctx.result = es_coulomb.force(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the separation of the two charges is computed")
+@catch
+def compute_charge_separation(ctx):
+    ctx.result = es_coulomb.separation(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        force_between=ctx.vars["F"],
+    )
+
+
+@when("the other charge magnitude is computed")
+@catch
+def compute_other_charge(ctx):
+    ctx.result = es_coulomb.charge_magnitude(
+        q1=ctx.vars["q1"],
+        r=ctx.vars["r"],
+        force_between=ctx.vars["F"],
+    )
+
+
+@when("the electric field magnitude is computed")
+@catch
+def compute_electric_field(ctx):
+    ctx.result = es_field.field_from_point_charge(
+        charge=ctx.vars["q"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the net electric field at the midpoint is computed")
+@catch
+def compute_net_field_midpoint(ctx):
+    ctx.result = es_field.net_field_from_two_charges(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r1=ctx.vars["r1"],
+        r2=ctx.vars["r2"],
+    )
+
+
+@when("the net electric field magnitude is computed")
+@catch
+def compute_net_field(ctx):
+    ctx.result = es_field.net_field_from_two_charges(
+        q1=ctx.vars["q1"],
+        q2=ctx.vars["q2"],
+        r1=ctx.vars["r1"],
+        r2=ctx.vars["r2"],
+    )
+
+
+@when("the distance from the charge is computed")
+@catch
+def compute_distance_for_field(ctx):
+    ctx.result = es_field.distance_for_field(
+        charge=ctx.vars["q"],
+        field_magnitude=ctx.vars["E"],
+    )
+
+
+@when("the charge magnitude is computed")
+@catch
+def compute_charge_for_field(ctx):
+    ctx.result = es_field.charge_for_field(
+        r=ctx.vars["r"],
+        field_magnitude=ctx.vars["E"],
+    )
+
+
+@when("the linear charge density is computed")
+@catch
+def compute_linear_charge_density(ctx):
+    ctx.result = es_charge_distribution.linear_charge_density(
+        charge=ctx.vars["Q"],
+        length=ctx.vars["L"],
+    )
+
+
+@when("the surface charge density is computed")
+@catch
+def compute_surface_charge_density(ctx):
+    ctx.result = es_charge_distribution.surface_charge_density(
+        charge=ctx.vars["Q"],
+        area=ctx.vars["A"],
+    )
+
+
+@when("the volume charge density is computed")
+@catch
+def compute_volume_charge_density(ctx):
+    ctx.result = es_charge_distribution.volume_charge_density(
+        charge=ctx.vars["Q"],
+        volume=ctx.vars["V"],
+    )
+
+
+@when("the field from an infinite line charge is computed")
+@catch
+def compute_line_charge_field(ctx):
+    ctx.result = es_charge_distribution.field_from_infinite_line(
+        lambda_=ctx.vars["lambda"],
+        r=ctx.vars["r"],
+    )
+
+
+@when("the field from an infinite plane is computed")
+@catch
+def compute_plane_charge_field(ctx):
+    ctx.result = es_charge_distribution.field_from_infinite_plane(
+        sigma=ctx.vars["sigma"],
     )
 
 
@@ -3490,6 +3618,19 @@ _RESULT_KEYS = {
     "the linear speed from stress": lambda c: c.result,
     "the angular velocity from stress": lambda c: c.result,
     "the material specific energy limit": lambda c: c.result,
+    # -- book 2, ch. 5 electric charges --
+    "the Coulomb force": lambda c: c.result,
+    "the separation": lambda c: c.result,
+    "the other charge": lambda c: c.result,
+    "the electric field": lambda c: c.result,
+    "the net electric field": lambda c: c.result,
+    "the distance": lambda c: c.result,
+    "the charge": lambda c: c.result,
+    "the linear charge density": lambda c: c.result,
+    "the surface charge density": lambda c: c.result,
+    "the volume charge density": lambda c: c.result,
+    "the field from the line charge": lambda c: c.result,
+    "the field from the plane": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
