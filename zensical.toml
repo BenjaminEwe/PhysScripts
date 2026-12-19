@@ -25,6 +25,7 @@ nav = [
   { "Gravitation" = "gravitation.md" },
   { "Oscillations" = "oscillations.md" },
   { "Temperature and Heat" = "temperature_heat.md" },
+  { "Kinetic Theory of Gases" = "kinetic_theory.md" },
 ]
 
 [project.theme]

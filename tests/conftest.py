@@ -63,6 +63,13 @@ from physcripts.oscillations import damped, forced, pendulums
 from physcripts.oscillations import energy as oscillation_energy
 from physcripts.oscillations import shm as oscillation_shm
 from physcripts.temperature_heat import expansion, heat, phase_change, temperature, transfer
+from physcripts.kinetic_theory import (
+    equipartition,
+    ideal_gas,
+    maxwell_boltzmann,
+    molecular_mass,
+    molecular_motion,
+)
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -1068,6 +1075,265 @@ def compute_radiation_power(ctx):
         ctx.vars["area"],
         ctx.vars["surface_temperature"],
         ctx.vars["surroundings_temperature"],
+    )
+
+
+# ------------------------------------- book 2, ch. 2 kinetic theory --------
+
+@when("the pressure after heating at fixed amount and volume is computed")
+@catch
+def compute_pressure_after_heating(ctx):
+    initial = ideal_gas.solve(
+        pressure=ctx.vars["initial_pressure"],
+        volume=Q_(1.0, "m**3"),
+        temperature=ctx.vars["initial_temperature"],
+    )
+    ctx.result = ideal_gas.solve(
+        volume=initial.volume,
+        temperature=ctx.vars["final_temperature"],
+        amount=initial.amount,
+    )
+
+
+@when("the molecule count is computed")
+@catch
+def compute_molecule_count(ctx):
+    ctx.result = ideal_gas.molecule_count(
+        pressure=ctx.vars["pressure"],
+        volume=ctx.vars["volume"],
+        temperature=ctx.vars["temperature"],
+    )
+
+
+@when("the amount of gas is computed")
+@catch
+def compute_amount_of_gas(ctx):
+    ctx.result = ideal_gas.amount(
+        pressure=ctx.vars["pressure"],
+        volume=ctx.vars["volume"],
+        temperature=ctx.vars["temperature"],
+    )
+
+
+@when("the mean molar mass and air density are computed")
+@catch
+def compute_mean_molar_mass_and_density(ctx):
+    mean = molecular_mass.average_molar_mass(
+        molar_masses=ctx.vars["molar_masses"],
+        mole_fractions=ctx.vars["mole_fractions"],
+    )
+    ctx.result = {
+        "mean_molar_mass": mean,
+        "air_density": molecular_mass.density(
+            pressure=ctx.vars["pressure"],
+            molar_mass=mean,
+            temperature=ctx.vars["temperature"],
+        ),
+    }
+
+
+@when("the van der Waals pressure is computed")
+@catch
+def compute_van_der_waals_pressure(ctx):
+    ctx.result = ideal_gas.van_der_waals_pressure(
+        volume=ctx.vars["volume"],
+        temperature=ctx.vars["temperature"],
+        amount=ctx.vars["amount"],
+        a=ctx.vars["a"],
+        b=ctx.vars["b"],
+    )
+
+
+@when("the van der Waals state is solved")
+@catch
+def solve_van_der_waals_state(ctx):
+    ctx.result = ideal_gas.van_der_waals_solve(
+        volume=ctx.vars["volume"],
+        temperature=ctx.vars["temperature"],
+        amount=ctx.vars["amount"],
+        a=ctx.vars["a"],
+        b=ctx.vars["b"],
+    )
+
+
+@when("the gas state is solved")
+@catch
+def solve_ideal_gas_state(ctx):
+    names = ("pressure", "volume", "temperature", "amount", "molecules")
+    ctx.result = ideal_gas.solve(
+        **{name: ctx.vars[name] for name in names if name in ctx.vars}
+    )
+
+
+@when("the molecular mass is computed")
+@catch
+def compute_molecular_mass(ctx):
+    ctx.result = molecular_mass.molecular_mass(molar_mass=ctx.vars["molar_mass"])
+
+
+@when("the molecular motion state is solved")
+@catch
+def solve_molecular_motion(ctx):
+    ctx.result = molecular_motion.speed_state(
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars.get("molar_mass"),
+        molecular_mass=ctx.vars.get("molecular_mass"),
+    )
+
+
+@when("the average molecular kinetic energy is computed")
+@catch
+def compute_average_molecular_kinetic_energy(ctx):
+    ctx.result = molecular_motion.average_kinetic_energy(
+        temperature=ctx.vars["temperature"]
+    )
+
+
+@when("the temperature from RMS speed is computed")
+@catch
+def compute_temperature_from_rms_speed(ctx):
+    ctx.result = molecular_motion.temperature_from_rms_speed(
+        rms_speed=ctx.vars["rms_speed"],
+        molecular_mass=ctx.vars["molecular_mass"],
+    )
+
+
+@when("the mole fraction is computed")
+@catch
+def compute_mole_fraction(ctx):
+    ctx.result = molecular_motion.mole_fraction(
+        partial_pressure=ctx.vars["partial_pressure"],
+        total_pressure=ctx.vars["total_pressure"],
+    )
+
+
+@when("the relative humidity is computed")
+@catch
+def compute_relative_humidity(ctx):
+    ctx.result = molecular_motion.relative_humidity(
+        dew_point_saturation_pressure=ctx.vars["dew_point_saturation_pressure"],
+        air_saturation_pressure=ctx.vars["air_saturation_pressure"],
+    )
+
+
+@when("the argon mean free path and time are computed")
+@catch
+def compute_argon_mean_free_path_and_time(ctx):
+    number_density = molecular_motion.number_density(
+        pressure=ctx.vars["pressure"], temperature=ctx.vars["temperature"]
+    )
+    path = molecular_motion.mean_free_path(
+        number_density=number_density, molecular_radius=ctx.vars["molecular_radius"]
+    )
+    speed = molecular_motion.rms_speed(
+        temperature=ctx.vars["temperature"], molar_mass=ctx.vars["molar_mass"]
+    )
+    ctx.result = {
+        "mean_free_path": path,
+        "mean_free_time": molecular_motion.mean_free_time(path, speed),
+    }
+
+
+@when("the RMS molecular speed is computed")
+@catch
+def compute_rms_molecular_speed(ctx):
+    ctx.result = molecular_motion.rms_speed(
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars.get("molar_mass"),
+        molecular_mass=ctx.vars.get("molecular_mass"),
+    )
+
+
+@when("the molar heat capacities are computed")
+@catch
+def compute_molar_heat_capacities(ctx):
+    ctx.result = equipartition.heat_capacities(
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"]
+    )
+
+
+@when("the final gas temperature from heat is computed")
+@catch
+def compute_final_gas_temperature(ctx):
+    amount = molecular_mass.amount_from_mass(
+        sample_mass=ctx.vars["sample_mass"], molar_mass=ctx.vars["molar_mass"]
+    )
+    ctx.result = equipartition.final_temperature_from_heat(
+        amount=amount,
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+        initial_temperature=ctx.vars["initial_temperature"],
+        heat=ctx.vars["heat"],
+    )
+
+
+@when("the internal energy state is solved")
+@catch
+def solve_internal_energy_state(ctx):
+    ctx.result = equipartition.energy_state(
+        amount=ctx.vars["amount"],
+        temperature=ctx.vars["temperature"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+    )
+
+
+@when("the heat for the gas temperature change is computed")
+@catch
+def compute_heat_for_gas_temperature_change(ctx):
+    ctx.result = equipartition.heat_for_temperature_change(
+        amount=ctx.vars["amount"],
+        degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+        initial_temperature=ctx.vars["initial_temperature"],
+        final_temperature=ctx.vars["final_temperature"],
+    )
+
+
+@when("the characteristic molecular speeds are computed")
+@catch
+def compute_characteristic_speeds(ctx):
+    ctx.result = maxwell_boltzmann.characteristic_speeds(
+        temperature=ctx.vars["temperature"], molar_mass=ctx.vars["molar_mass"]
+    )
+
+
+@when("the molecular speed distribution ratio is computed")
+@catch
+def compute_distribution_ratio(ctx):
+    ctx.result = maxwell_boltzmann.distribution_ratio(
+        speed1=ctx.vars["speed1"],
+        speed2=ctx.vars["speed2"],
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars["molar_mass"],
+    )
+
+
+@when("the molecular speed distribution is computed")
+@catch
+def compute_speed_distribution(ctx):
+    ctx.result = maxwell_boltzmann.speed_distribution(
+        speed=ctx.vars["speed"],
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars["molar_mass"],
+    )
+
+
+@when("the fraction between molecular speeds is computed")
+@catch
+def compute_fraction_between_speeds(ctx):
+    ctx.result = maxwell_boltzmann.fraction_between_speeds(
+        lower_speed=ctx.vars["lower_speed"],
+        upper_speed=ctx.vars["upper_speed"],
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars["molar_mass"],
+    )
+
+
+@when("the cumulative molecular speed fraction is computed")
+@catch
+def compute_cumulative_fraction(ctx):
+    ctx.result = maxwell_boltzmann.cumulative_fraction(
+        speed=ctx.vars["speed"],
+        temperature=ctx.vars["temperature"],
+        molar_mass=ctx.vars["molar_mass"],
     )
 
 
@@ -2574,6 +2840,36 @@ _RESULT_KEYS = {
     "the evaporated mass": lambda c: c.result,
     "the convection power": lambda c: c.result,
     "the radiation power": lambda c: c.result,
+    # -- book 2, ch. 2 kinetic theory --
+    "the final pressure": lambda c: c.result.pressure,
+    "the molecule count": lambda c: c.result,
+    "the amount of gas": lambda c: c.result,
+    "the mean molar mass": lambda c: c.result["mean_molar_mass"],
+    "the air density": lambda c: c.result["air_density"],
+    "the van der Waals pressure": lambda c: c.result,
+    "the molecular mass": lambda c: c.result,
+    "the average molecular kinetic energy": lambda c: (
+        c.result["average_kinetic_energy"] if isinstance(c.result, dict) else c.result
+    ),
+    "the rms molecular speed": lambda c: (
+        c.result["rms_speed"] if isinstance(c.result, dict) else c.result
+    ),
+    "the temperature from RMS speed": lambda c: c.result,
+    "the mole fraction": lambda c: c.result,
+    "the relative humidity": lambda c: c.result,
+    "the mean free path": lambda c: c.result["mean_free_path"],
+    "the mean free time": lambda c: c.result["mean_free_time"],
+    "the molar heat capacity at constant volume": lambda c: c.result["molar_heat_capacity_cv"],
+    "the molar heat capacity at constant pressure": lambda c: c.result["molar_heat_capacity_cp"],
+    "the heat capacity ratio": lambda c: c.result["heat_capacity_ratio"],
+    "the final gas temperature": lambda c: c.result,
+    "the internal energy": lambda c: c.result["internal_energy"],
+    "the most probable speed": lambda c: c.result["most_probable_speed"],
+    "the mean molecular speed": lambda c: c.result["mean_speed"],
+    "the distribution ratio": lambda c: c.result,
+    "the distribution value": lambda c: c.result,
+    "the fraction between molecular speeds": lambda c: c.result,
+    "the cumulative fraction": lambda c: c.result,
     # -- ch. 4 --
     "the time of flight": lambda c: c.result["time_of_flight"],
     "the peak height": lambda c: c.result["max_height"],

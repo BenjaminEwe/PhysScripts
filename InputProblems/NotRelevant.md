@@ -258,3 +258,33 @@ is already covered in `Tests/ch03_motion_along_a_straight_line/
 * Ideal-gas bag expansion, heat-engine, heat-pump, and cyclic-process questions
   in the exam sets belong to later thermodynamics chapters and are not inferred
   from the temperature-and-heat formulas.
+
+## University Physics 2, Chapter 2 (Kinetic Theory of Gases) evaluation notes
+
+### Covered textbook computations
+
+* Examples 2.1–2.5, 2.7, 2.8, and 2.10 are represented by the ideal-gas,
+  molecular-motion, equipartition, and Maxwell–Boltzmann scenarios. Example 2.6
+  is represented by the relative-humidity scenario using its tabulated saturation
+  pressures. Example 2.9 is a calorimetry calculation whose energy balance also
+  uses chapter 1 phase-change heat; its general gas-heating kernel is covered by
+  the equipartition scenarios.
+* The scriptable end-of-chapter problems are covered through the corresponding
+  general relations rather than by duplicating every numerical problem. This
+  includes gas-state inference, partial pressure, characteristic speeds, and
+  finite-interval speed fractions.
+
+### Not relevant for scripting / re-routed
+
+* Conceptual Questions 1–13 and 15–16 ask for explanations, classifications, or
+  qualitative comparisons rather than a numerical result. Questions 14 and 17
+  have numerical content and are covered by the general calorimetry/equipartition
+  relations.
+* Problem 69 requires counting squares in a figure whose data are not available
+  as explicit numerical input; it is excluded unless those data are supplied.
+* Problems 79 and 94 also require hydrostatic pressure from fluid mechanics.
+  They are re-routed to that later chapter rather than embedding a second pressure
+  model in kinetic theory.
+* Qualitative subparts of otherwise numerical problems are not standalone test
+  scenarios. Their computable numerical portions are covered by the general
+  functions.

@@ -22,6 +22,8 @@ Documentation for each chapter is added as its features are implemented:
   rigid-body angular momentum, conservation, and gyroscope precession.
 - [Temperature and Heat](temperature_heat.md) — temperature scales, thermal
   expansion, specific heat, calorimetry, phase changes, and heat transfer.
+- [Kinetic Theory of Gases](kinetic_theory.md) — ideal and van der Waals gases,
+  molecular motion, equipartition, and Maxwell–Boltzmann speed distributions.
 
 ## Notebook Results
 
