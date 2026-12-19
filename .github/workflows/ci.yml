@@ -142,6 +142,9 @@ jobs:
       - name: Build docs
         run: python -m zensical build --clean
 
+      - name: Generate search.js for file:// protocol
+        run: python scripts/gen-search-js.py site
+
       - name: Package docs as ZIP
         run: cd site && zip -r ../docs.zip . && cd ..
 
