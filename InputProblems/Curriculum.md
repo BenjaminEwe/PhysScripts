@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 2:
 
-* 2 Kinetic Theory of Gases
 * 3 The First Law of Thermodynamics
 * 4 The Second Law of Thermodynamics
 * 5 Electric Charges and Fields (5.1–5.6)
@@ -32,6 +31,7 @@ OpenStax University Physics 2:
 OpenStax University Physics 2:
 
 * 1 Temperature and Heat
+* 2 Kinetic Theory of Gases
 
 OpenStax University Physics 1:
 
