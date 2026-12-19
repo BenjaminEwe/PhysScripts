@@ -3,7 +3,7 @@
 from ..errors import InconsistentDataError, PhyscriptsError
 from . import constants
 from ._validate import dimensionless, quantity, sequence
-from .temperature import difference, to_kelvin
+from .temperature import difference, state
 
 
 def _conduction_delta(hot_temperature, cold_temperature):
@@ -129,8 +129,8 @@ def radiation_power(emissivity, area, surface_temperature, surroundings_temperat
     if e > 1:
         raise PhyscriptsError("emissivity must be between 0 and 1")
     area_value = quantity(area, "m**2", "area", positive=True)
-    surface = to_kelvin(surface_temperature)
-    surroundings = to_kelvin(surroundings_temperature)
+    surface = state(surface_temperature).kelvin
+    surroundings = state(surroundings_temperature).kelvin
     return (
         e * constants.STEFAN_BOLTZMANN * area_value * (surface**4 - surroundings**4)
     ).to("W")

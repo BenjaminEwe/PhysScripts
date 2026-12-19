@@ -39,22 +39,53 @@ ideal_gas.solve(
     pressure="1 standard_atmosphere",
     volume="22.4 L",
     temperature="273 K",
+)
+# ResultTable(
+#   pressure: 101325.0 Pa
+#   volume: 0.022400000000000003 m³
+#   temperature: 273.0 K
+#   amount: 0.9999258563859831 mol
+#   molecules: 6.0216942567199745×10²³
+# )
+
+ideal_gas.solve(
+    pressure="1 standard_atmosphere",
+    volume="22.4 L",
+    temperature="273 K",
 ).amount
 # Quantity(0.9999258563859831, "mole")
 ```
 
-### Van der Waals Gas
+## Van der Waals Gas
 
 The van der Waals equation adds molecular attraction $a$ and excluded volume
 $b$:
 
 $$(p + a n^2/V^2)(V - nb) = nRT.$$
 
-`ideal_gas.van_der_waals_solve` can infer pressure, volume, or temperature and
-rejects solutions with $V \leq nb$. Individual values can be accessed via
-attribute or dictionary access on the returned table.
+### ideal_gas.van_der_waals_solve
+
+Infer pressure, volume, or temperature and reject solutions with
+$V \leq nb$. The returned `ResultTable` contains all solved variables;
+individual values can be accessed via attribute or dictionary access.
 
 ```python
+ideal_gas.van_der_waals_solve(
+    volume="1 L",
+    temperature="300 K",
+    amount="1 mol",
+    a="0.137 Pa*m^6/mol^2",
+    b="3.86e-5 m^3/mol",
+)
+# ResultTable(
+#   pressure: 2457485.942839578 Pa
+#   volume: 0.0010000000000000002 m³
+#   temperature: 300.0 K
+#   amount: 1.0 mol
+#   a: 0.137 m⁶⋅Pa/mol²
+#   b: 3.86×10⁻⁵ m³/mol
+# )
+
 ideal_gas.van_der_waals_solve(
     volume="1 L",
     temperature="300 K",
@@ -114,6 +145,17 @@ contains temperature, molecular mass, RMS speed, and average kinetic energy.
 molecular_motion.speed_state(
     temperature="20 °C",
     molar_mass="28.0 g/mol",
+)
+# ResultTable(
+#   temperature: 293.15 K
+#   molecular_mass: 4.649509388086771×10⁻²⁶ kg
+#   rms_speed: 511.0267727657613 m/s
+#   average_kinetic_energy: 6.071058815250014×10⁻²¹ J
+# )
+
+molecular_motion.speed_state(
+    temperature="20 °C",
+    molar_mass="28.0 g/mol",
 ).rms_speed
 # Quantity(511.0267727657613, "meter / second")
 ```
@@ -152,7 +194,7 @@ molecular_motion.temperature_from_rms_speed(
 # Quantity(19751.9282598256, "kelvin")
 ```
 
-### Partial Pressure and Humidity
+## Partial Pressure and Humidity
 
 ### molecular_motion.mole_fraction
 
@@ -179,7 +221,7 @@ molecular_motion.relative_humidity(
 # Quantity(0.525235243798118, "dimensionless")
 ```
 
-### Mean Free Path
+## Mean Free Path
 
 For hard-sphere molecules of radius $r$, the mean free path is
 
@@ -226,10 +268,42 @@ Return a table with `molar_heat_capacity_cv`, `molar_heat_capacity_cp`, and
 rotation active but vibration inactive use $f=5$.
 
 ```python
-equipartition.heat_capacities(
+equipartition.heat_capacities(degrees_of_freedom=3)
+# ResultTable(
+#   molar_heat_capacity_cv: 12.47169392722986 J/K/mol
+#   molar_heat_capacity_cp: 20.7861565453831 J/K/mol
+#   heat_capacity_ratio: 1.6666666666666667
+# )
+
+equipartition.heat_capacities(degrees_of_freedom=3).molar_heat_capacity_cv
+# Quantity(12.47169392722986, "joule / kelvin / mole")
+```
+
+### equipartition.energy_state
+
+Solve $U=\tfrac12nfRT$ from a sufficient subset of `amount`, `temperature`,
+`degrees_of_freedom`, and `internal_energy`. The returned `ResultTable`
+contains all four variables; extra contradictory values are checked.
+
+```python
+equipartition.energy_state(
+    amount="2 mol",
+    temperature="300 K",
     degrees_of_freedom=3,
-).molar_heat_capacity_cv
-# Quantity(12.47169392722986, "joule / mole / kelvin")
+)
+# ResultTable(
+#   amount: 2.0 mol
+#   temperature: 300.0 K
+#   degrees_of_freedom: 3.0
+#   internal_energy: 7483.016356337937 J
+# )
+
+equipartition.energy_state(
+    amount="2 mol",
+    temperature="300 K",
+    degrees_of_freedom=3,
+).internal_energy
+# Quantity(7483.016356337937, "joule")
 ```
 
 ### equipartition.internal_energy
@@ -273,6 +347,16 @@ Return a table containing `most_probable_speed`, `mean_speed`, and `rms_speed`.
 The RMS value reuses `molecular_motion.speed_state`.
 
 ```python
+maxwell_boltzmann.characteristic_speeds(
+    temperature="295 K",
+    molar_mass="28.0 g/mol",
+)
+# ResultTable(
+#   most_probable_speed: 418.56612998214433 m/s
+#   mean_speed: 472.301301123644 m/s
+#   rms_speed: 512.6367210338565 m/s
+# )
+
 maxwell_boltzmann.characteristic_speeds(
     temperature="295 K",
     molar_mass="28.0 g/mol",

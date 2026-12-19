@@ -818,19 +818,33 @@ def compute_amplitude_at_resonance(ctx):
 @when("the temperature is converted to fahrenheit")
 @catch
 def convert_temperature_fahrenheit(ctx):
-    ctx.result = temperature.convert(ctx.vars["temperature"], "degF")
+    ctx.result = temperature.state(ctx.vars["temperature"]).fahrenheit
 
 
 @when("the temperature is converted to kelvin")
 @catch
 def convert_temperature_kelvin(ctx):
-    ctx.result = temperature.convert(ctx.vars["temperature"], "K")
+    ctx.result = temperature.state(ctx.vars["temperature"]).kelvin
 
 
 @when("the temperature is converted to celsius")
 @catch
 def convert_temperature_celsius(ctx):
-    ctx.result = temperature.convert(ctx.vars["temperature"], "degC")
+    ctx.result = temperature.state(ctx.vars["temperature"]).celsius
+
+
+@when(parsers.re(r"^the temperature state is created from (?P<value>.+)$"))
+@catch
+def create_temperature_state(ctx, value):
+    # Strip surrounding quotes from the Gherkin string literal
+    cleaned = value.strip().strip('"').strip("'")
+    ctx.result = temperature.state(cleaned)
+
+
+@when(parsers.re(r"^the temperature state is accessed as (?P<scale>\w+)$"))
+@catch
+def access_temperature_state(ctx, scale):
+    ctx.result = getattr(ctx.result, scale)
 
 
 @when("the temperature difference is computed")

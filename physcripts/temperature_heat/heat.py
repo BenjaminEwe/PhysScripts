@@ -2,7 +2,7 @@
 
 from ..errors import InconsistentDataError
 from ._validate import quantity, sequence
-from .temperature import difference, from_kelvin, to_kelvin
+from .temperature import difference, state
 
 
 def for_temperature_change(mass, specific_heat, initial_temperature, final_temperature):
@@ -23,9 +23,9 @@ def temperature_change_from_heat(mass, specific_heat, heat):
 
 def final_temperature_from_heat(mass, specific_heat, initial_temperature, heat):
     r"""Return the final absolute temperature after a signed heat input."""
-    initial = to_kelvin(initial_temperature)
+    initial = state(initial_temperature).kelvin
     delta = temperature_change_from_heat(mass, specific_heat, heat)
-    return from_kelvin(initial + delta)
+    return (initial + delta).to("K")
 
 
 def time_for_temperature_change(
@@ -65,7 +65,7 @@ def equilibrium_temperature(masses, specific_heats, initial_temperatures):
         c = quantity(
             specific_heat, "J/(kg*K)", f"specific_heats[{index}]", positive=True
         )
-        initial = to_kelvin(initial_temperature)
+        initial = state(initial_temperature).kelvin
         capacity = m * c
         contribution = capacity * initial
         total_capacity = capacity if total_capacity is None else total_capacity + capacity
@@ -75,7 +75,7 @@ def equilibrium_temperature(masses, specific_heats, initial_temperatures):
             else weighted_temperature + contribution
         )
 
-    return from_kelvin(weighted_temperature / total_capacity)
+    return (weighted_temperature / total_capacity).to("K")
 
 
 __all__ = [

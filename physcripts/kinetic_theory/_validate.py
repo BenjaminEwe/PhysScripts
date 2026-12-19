@@ -4,7 +4,7 @@ import math
 
 from .._validate import quantity
 from ..errors import InconsistentDataError, InsufficientDataError, PhyscriptsError, UnreachableError
-from ..temperature_heat.temperature import to_kelvin
+from ..temperature_heat.temperature import state
 from ..units import q, ureg
 from .constants import AVOGADRO_CONSTANT
 
@@ -12,7 +12,7 @@ from .constants import AVOGADRO_CONSTANT
 def absolute_temperature(value, name="temperature"):
     """Return an absolute temperature in kelvin, rejecting absolute zero."""
     try:
-        result = to_kelvin(value).to("K")
+        result = state(value).kelvin
     except Exception as exc:
         if isinstance(exc, PhyscriptsError):
             raise
