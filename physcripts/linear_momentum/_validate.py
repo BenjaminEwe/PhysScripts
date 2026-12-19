@@ -1,7 +1,9 @@
 """Shared validation and small vector helpers for chapter 9."""
 
+from .._validate import quantity as _quantity
+from .._validate import sequence
 from ..errors import InconsistentDataError, InsufficientDataError, PhyscriptsError
-from ..units import Q_, q
+from ..units import Q_
 
 
 def is_vector(value):
@@ -11,17 +13,14 @@ def is_vector(value):
 
 def quantity(value, unit, name, *, positive=False, nonnegative=False):
     """Convert a scalar input to ``unit`` and apply a magnitude check."""
-    try:
-        result = q(value).to(unit)
-    except Exception as exc:
-        raise PhyscriptsError(
-            f"{name} must have units of {unit}, got {value!r}"
-        ) from exc
-    if positive and result.magnitude <= 0:
-        raise PhyscriptsError(f"{name} must be positive, got {result:~P}")
-    if nonnegative and result.magnitude < 0:
-        raise PhyscriptsError(f"{name} must be nonnegative, got {result:~P}")
-    return result
+    return _quantity(
+        value,
+        unit,
+        name,
+        positive=positive,
+        nonnegative=nonnegative,
+        preserve_errors=False,
+    )
 
 
 def as_vector_or_scalar(value, name, unit):
@@ -40,19 +39,6 @@ def as_vector_or_scalar(value, name, unit):
         quantity(component, unit, f"{name}[{index}]")
         for index, component in enumerate(components)
     )
-
-
-def sequence(value, name):
-    """Return a nonempty tuple from a sequence input."""
-    if isinstance(value, (str, Q_)) or not hasattr(value, "__len__"):
-        raise InsufficientDataError(f"{name} must be a sequence")
-    try:
-        result = tuple(value)
-    except Exception as exc:
-        raise InsufficientDataError(f"{name} must be a sequence") from exc
-    if not result:
-        raise InsufficientDataError(f"{name} must contain at least one entry")
-    return result
 
 
 def total_mass(masses):

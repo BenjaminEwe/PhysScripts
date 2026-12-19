@@ -1,24 +1,23 @@
 """Shared validation for work and kinetic energy (chapter 7)."""
 
+from .._validate import quantity as _quantity
 from ..errors import PhyscriptsError
 from ..units import q, ureg
 
 
-def quantity(value, unit, name, *, positive=False, nonnegative=False, nonzero=False):
+def quantity(
+    value, unit, name, *, positive=False, nonnegative=False, nonzero=False
+):
     """Convert an input to ``unit`` and apply an optional magnitude check."""
-    try:
-        result = q(value).to(unit)
-    except Exception as exc:
-        raise PhyscriptsError(
-            f"{name} must have units of {unit}, got {value!r}"
-        ) from exc
-    if positive and result.magnitude <= 0:
-        raise PhyscriptsError(f"{name} must be positive, got {result:~P}")
-    if nonnegative and result.magnitude < 0:
-        raise PhyscriptsError(f"{name} must be nonnegative, got {result:~P}")
-    if nonzero and result.magnitude == 0:
-        raise PhyscriptsError(f"{name} must be nonzero")
-    return result
+    return _quantity(
+        value,
+        unit,
+        name,
+        positive=positive,
+        nonnegative=nonnegative,
+        nonzero=nonzero,
+        preserve_errors=False,
+    )
 
 
 def dimensionless(value, name, *, nonnegative=False):
