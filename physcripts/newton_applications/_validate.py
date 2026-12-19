@@ -2,26 +2,11 @@
 
 import math
 
+from .._validate import nonnegative, positive
 from ..errors import PhyscriptsError
 from ..units import Q_, q, ureg
 
 DEFAULT_G = Q_(9.81, "m/s**2")
-
-
-def positive(value, name):
-    """Return ``value`` in base units, requiring a strictly positive value."""
-    quantity = q(value).to_base_units()
-    if quantity.magnitude <= 0:
-        raise PhyscriptsError(f"{name} must be positive, got {quantity:~P}")
-    return quantity
-
-
-def nonnegative(value, name):
-    """Return ``value`` in base units, requiring a nonnegative value."""
-    quantity = q(value).to_base_units()
-    if quantity.magnitude < 0:
-        raise PhyscriptsError(f"{name} must be nonnegative, got {quantity:~P}")
-    return quantity
 
 
 def dimensionless(value, name, *, positive_value=False):
