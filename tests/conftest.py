@@ -73,6 +73,9 @@ from physcripts.kinetic_theory import (
 from physcripts.first_law import first_law as fl_first_law
 from physcripts.first_law import processes as fl_processes
 from physcripts.first_law import work as fl_work
+from physcripts.second_law import carnot as sl_carnot
+from physcripts.second_law import engines as sl_engines
+from physcripts.second_law import entropy as sl_entropy
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -1459,6 +1462,122 @@ def analyze_adiabatic(ctx):
     ctx.result = fl_processes.adiabatic_process(
         amount=ctx.vars["amount"],
         degrees_of_freedom=ctx.vars["degrees_of_freedom"],
+        initial_temperature=ctx.vars["initial_temperature"],
+        final_temperature=ctx.vars["final_temperature"],
+    )
+
+
+# ------------------------------------- book 2, ch. 4 second law -----------
+
+@when("the heat engine is analyzed")
+@catch
+def analyze_heat_engine(ctx):
+    if "q_hot" not in ctx.vars or "q_cold" not in ctx.vars:
+        raise InsufficientDataError(
+            "heat engine analysis requires both q_hot and q_cold"
+        )
+    ctx.result = sl_engines.heat_engine(
+        q_hot=ctx.vars["q_hot"],
+        q_cold=ctx.vars["q_cold"],
+    )
+
+
+@when("the refrigerator is analyzed")
+@catch
+def analyze_refrigerator(ctx):
+    ctx.result = sl_engines.refrigerator(
+        q_cold=ctx.vars["q_cold"],
+        work=ctx.vars["work"],
+    )
+
+
+@when("the heat pump is analyzed")
+@catch
+def analyze_heat_pump(ctx):
+    ctx.result = sl_engines.heat_pump(
+        q_hot=ctx.vars["q_hot"],
+        work=ctx.vars["work"],
+    )
+
+
+@when("the Carnot engine is analyzed")
+@catch
+def analyze_carnot_engine(ctx):
+    kwargs = {
+        "t_hot": ctx.vars["t_hot"],
+        "t_cold": ctx.vars["t_cold"],
+    }
+    if "q_hot" in ctx.vars:
+        kwargs["q_hot"] = ctx.vars["q_hot"]
+    ctx.result = sl_carnot.carnot_engine(**kwargs)
+
+
+@when("the Carnot refrigerator is analyzed")
+@catch
+def analyze_carnot_refrigerator(ctx):
+    kwargs = {
+        "t_cold": ctx.vars["t_cold"],
+        "t_hot": ctx.vars["t_hot"],
+    }
+    if "q_cold" in ctx.vars:
+        kwargs["q_cold"] = ctx.vars["q_cold"]
+    ctx.result = sl_carnot.carnot_refrigerator(**kwargs)
+
+
+@when("the Carnot heat pump is analyzed")
+@catch
+def analyze_carnot_heat_pump(ctx):
+    kwargs = {
+        "t_cold": ctx.vars["t_cold"],
+        "t_hot": ctx.vars["t_hot"],
+    }
+    if "q_hot" in ctx.vars:
+        kwargs["q_hot"] = ctx.vars["q_hot"]
+    ctx.result = sl_carnot.carnot_heat_pump(**kwargs)
+
+
+@when("the entropy change for an isothermal process is computed")
+@catch
+def compute_entropy_isothermal(ctx):
+    ctx.result = sl_entropy.entropy_change_isothermal(
+        heat=ctx.vars["heat"],
+        temperature=ctx.vars["temperature"],
+    )
+
+
+@when("the entropy change for a phase change is computed")
+@catch
+def compute_entropy_phase_change(ctx):
+    ctx.result = sl_entropy.entropy_change_phase_change(
+        heat=ctx.vars["heat"],
+        temperature=ctx.vars["temperature"],
+    )
+
+
+@when("the entropy change for an ideal gas is computed")
+@catch
+def compute_entropy_ideal_gas(ctx):
+    kwargs = {
+        "amount": ctx.vars["amount"],
+        "degrees_of_freedom": ctx.vars["degrees_of_freedom"],
+        "initial_temperature": ctx.vars["initial_temperature"],
+        "final_temperature": ctx.vars["final_temperature"],
+    }
+    if "initial_volume" in ctx.vars:
+        kwargs["initial_volume"] = ctx.vars["initial_volume"]
+        kwargs["final_volume"] = ctx.vars["final_volume"]
+    if "initial_pressure" in ctx.vars:
+        kwargs["initial_pressure"] = ctx.vars["initial_pressure"]
+        kwargs["final_pressure"] = ctx.vars["final_pressure"]
+    ctx.result = sl_entropy.entropy_change_ideal_gas(**kwargs)
+
+
+@when("the entropy change for a temperature change is computed")
+@catch
+def compute_entropy_temperature_change(ctx):
+    ctx.result = sl_entropy.entropy_change_temperature_change(
+        mass=ctx.vars["mass"],
+        specific_heat=ctx.vars["specific_heat"],
         initial_temperature=ctx.vars["initial_temperature"],
         final_temperature=ctx.vars["final_temperature"],
     )
@@ -3177,6 +3296,28 @@ _RESULT_KEYS = {
         if isinstance(c.result, dict) and "temperature_change" in c.result
         else c.result
     ),
+    # -- book 2, ch. 4 second law --
+    "the efficiency": lambda c: (
+        c.result["efficiency"]
+        if isinstance(c.result, dict) and "efficiency" in c.result
+        else c.result
+    ),
+    "the cop": lambda c: (
+        c.result["cop"]
+        if isinstance(c.result, dict) and "cop" in c.result
+        else c.result
+    ),
+    "the q_hot": lambda c: (
+        c.result["q_hot"]
+        if isinstance(c.result, dict) and "q_hot" in c.result
+        else c.result
+    ),
+    "the q_cold": lambda c: (
+        c.result["q_cold"]
+        if isinstance(c.result, dict) and "q_cold" in c.result
+        else c.result
+    ),
+    "the entropy change": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(

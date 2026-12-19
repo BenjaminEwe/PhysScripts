@@ -27,6 +27,7 @@ nav = [
   { "Temperature and Heat" = "temperature_heat.md" },
   { "Kinetic Theory of Gases" = "kinetic_theory.md" },
   { "First Law of Thermodynamics" = "first_law.md" },
+  { "Second Law of Thermodynamics" = "second_law.md" },
 ]
 
 [project.theme]
