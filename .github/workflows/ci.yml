@@ -175,6 +175,5 @@ jobs:
           mutation($prId: ID!) {
             enablePullRequestAutoMerge(input: {pullRequestId: $prId, mergeMethod: SQUASH}) {
               pullRequest { number state }
-              errors { message }
             }
           }' -F prId="${{ toJSON(github.event.pull_request.node_id) }}"
