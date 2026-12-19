@@ -119,12 +119,12 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install package and build/test dependencies
+      - name: Install package and build/test/docs dependencies
         # Use the same dependency set as the `test` job (the `[dev]` extra,
-        # which includes pytest-bdd and matplotlib), plus `build`.
+        # which includes pytest-bdd and matplotlib), plus `build` and `docs`.
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]" build
+          pip install -e ".[dev,docs]" build
 
       # The tests above ran on the pull request's head commit, but this job
       # checks out the merge commit, so run the tests once more here.
@@ -139,13 +139,21 @@ jobs:
       - name: Build sdist and wheel
         run: python -m build
 
+      - name: Build docs
+        run: python -m zensical build --clean
+
+      - name: Package docs as ZIP
+        run: cd site && zip -r ../docs.zip . && cd ..
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}-${{ github.run_number }}
           name: v${{ env.VERSION }}-${{ github.run_number }}
           generate_release_notes: true
-          files: dist/*
+          files: |
+            dist/*
+            docs.zip
 
       - name: Append install command to release notes
         env:
@@ -155,4 +163,5 @@ jobs:
         run: |
           gh release view "$TAG" --json body --jq .body > notes.md
           printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$TAG" >> notes.md
+          printf '\nOffline docs: download `docs.zip` below, extract, and open `index.html` in your browser.\n' >> notes.md
           gh release edit "$TAG" --notes-file notes.md
