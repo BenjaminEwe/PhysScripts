@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 2:
 
-* 5 Electric Charges and Fields (5.1–5.6)
 * 7 Electric Potential (7.1–7.5)
 * 9 Current and Resistance (9.1–9.5)
 * 10 Direct-Current Circuits (10.1)
@@ -32,6 +31,7 @@ OpenStax University Physics 2:
 * 2 Kinetic Theory of Gases
 * 3 The First Law of Thermodynamics
 * 4 The Second Law of Thermodynamics
+* 5 Electric Charges and Fields
 
 OpenStax University Physics 1:
 
