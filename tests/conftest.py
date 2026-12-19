@@ -95,6 +95,9 @@ from physcripts.magnetic_forces import lorentz_force as mf_lorentz
 from physcripts.magnetic_sources import ampere_law as ms_ampere_law
 from physcripts.magnetic_sources import current_loop as ms_current_loop
 from physcripts.magnetic_sources import straight_wire as ms_straight_wire
+from physcripts.electromagnetic_induction import faraday as ei_faraday
+from physcripts.electromagnetic_induction import induced_field as ei_induced_field
+from physcripts.electromagnetic_induction import motional as ei_motional
 from physcripts.work_energy import energy as we_energy
 from physcripts.work_energy import power as we_power
 from physcripts.work_energy import theorem as we_theorem
@@ -2618,6 +2621,135 @@ def compute_toroid_current(ctx):
     )
 
 
+# ------------------------------------- book 2, ch. 13 electromagnetic induction
+
+@when("the magnetic flux is computed")
+@catch
+def compute_magnetic_flux(ctx):
+    kwargs = {
+        "field": ctx.vars["field"],
+        "area": ctx.vars["area"],
+    }
+    if "angle" in ctx.vars:
+        kwargs["angle"] = ctx.vars["angle"]
+    ctx.result = ei_faraday.flux(**kwargs)
+
+
+@when("the induced emf from the field rate is computed")
+@catch
+def compute_emf_from_field_rate(ctx):
+    ctx.result = ei_faraday.emf_from_field_rate(
+        turns=ctx.vars["turns"],
+        area=ctx.vars["area"],
+        field_rate=ctx.vars["field_rate"],
+    )
+
+
+@when("the average emf from the flux change is computed")
+@catch
+def compute_emf_from_flux_change(ctx):
+    ctx.result = ei_faraday.emf_from_flux_change(
+        turns=ctx.vars["turns"],
+        flux_initial=ctx.vars["flux_initial"],
+        flux_final=ctx.vars["flux_final"],
+        elapsed_time=ctx.vars["elapsed_time"],
+    )
+
+
+@when("the current from the induced emf is computed")
+@catch
+def compute_current_from_induced_emf(ctx):
+    ctx.result = ei_faraday.current_from_emf(
+        emf=ctx.vars["emf"],
+        resistance=ctx.vars["resistance"],
+    )
+
+
+@when("the field rate for the heating power is computed")
+@catch
+def compute_field_rate_for_power(ctx):
+    ctx.result = ei_faraday.field_rate_for_power(
+        turns=ctx.vars["turns"],
+        area=ctx.vars["area"],
+        resistance=ctx.vars["resistance"],
+        power=ctx.vars["power"],
+    )
+
+
+@when("the motional emf in the rod is computed")
+@catch
+def compute_motional_emf_rod(ctx):
+    ctx.result = ei_motional.rod_emf(
+        field=ctx.vars["field"],
+        length=ctx.vars["length"],
+        speed=ctx.vars["speed"],
+    )
+
+
+@when("the motional emf in the rotating rod is computed")
+@catch
+def compute_motional_emf_rotating_rod(ctx):
+    ctx.result = ei_motional.rotating_rod_emf(
+        field=ctx.vars["field"],
+        radius=ctx.vars["radius"],
+        angular_velocity=ctx.vars["angular_velocity"],
+    )
+
+
+@when("the peak emf of the rotating coil is computed")
+@catch
+def compute_rotating_coil_peak(ctx):
+    ctx.result = ei_motional.rotating_coil_peak_emf(
+        field=ctx.vars["field"],
+        area=ctx.vars["area"],
+        turns=ctx.vars["turns"],
+        angular_velocity=ctx.vars["angular_velocity"],
+    )
+
+
+@when("the instantaneous emf of the rotating coil is computed")
+@catch
+def compute_rotating_coil_instantaneous(ctx):
+    ctx.result = ei_motional.rotating_coil_emf(
+        field=ctx.vars["field"],
+        area=ctx.vars["area"],
+        turns=ctx.vars["turns"],
+        angular_velocity=ctx.vars["angular_velocity"],
+        time=ctx.vars["time"],
+    )
+
+
+@when("the induced electric field from the flux rate is computed")
+@catch
+def compute_induced_field_from_flux_rate(ctx):
+    ctx.result = ei_induced_field.induced_field_from_flux_rate(
+        radius=ctx.vars["radius"],
+        flux_rate=ctx.vars["flux_rate"],
+    )
+
+
+@when("the induced electric field inside the solenoid is computed")
+@catch
+def compute_induced_field_inside_solenoid(ctx):
+    ctx.result = ei_induced_field.induced_field_inside_solenoid(
+        radius=ctx.vars["radius"],
+        solenoid_radius=ctx.vars["solenoid_radius"],
+        turns_per_length=ctx.vars["turns_per_length"],
+        current_rate=ctx.vars["current_rate"],
+    )
+
+
+@when("the induced electric field outside the solenoid is computed")
+@catch
+def compute_induced_field_outside_solenoid(ctx):
+    ctx.result = ei_induced_field.induced_field_outside_solenoid(
+        radius=ctx.vars["radius"],
+        solenoid_radius=ctx.vars["solenoid_radius"],
+        turns_per_length=ctx.vars["turns_per_length"],
+        current_rate=ctx.vars["current_rate"],
+    )
+
+
 # ------------------------------------------------- ch. 4 kinematics 2D/3D ---
 
 @when(parsers.re(r"^the displacement vector between the positions is computed$"))
@@ -4617,6 +4749,15 @@ _RESULT_KEYS = {
     "the loop radius": lambda c: c.result,
     "the solenoid current": lambda c: c.result,
     "the toroid current": lambda c: c.result,
+    # -- book 2, ch. 13 electromagnetic induction --
+    "the magnetic flux": lambda c: c.result,
+    "the induced emf": lambda c: c.result,
+    "the induced current": lambda c: c.result,
+    "the field rate": lambda c: c.result,
+    "the motional emf": lambda c: c.result,
+    "the peak emf": lambda c: c.result,
+    "the instantaneous emf": lambda c: c.result,
+    "the induced electric field": lambda c: c.result,
 }
 
 _GENERIC_THEN = parsers.re(
