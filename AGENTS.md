@@ -31,3 +31,17 @@ Avoid: separate functions like `ideal_gas.pressure(volume, temperature, amount)`
 It is acceptable to document that individual values can be accessed from the
 result table (e.g., "Individual values can be accessed via `result.pressure`"),
 but the primary interface should be the unified `solve()` function.
+
+### Documentation & Code Examples
+
+When writing documentation or code examples for multi-value functions
+(e.g., `solve()` that returns a `ResultTable`):
+
+1. **Always show the general command first** — the call that returns/prints
+   the full result table (e.g., `ideal_gas.solve(pressure=..., volume=..., temperature=...)`
+   without chaining a field access), so the table is visually displayed.
+2. **Also show one single-value example** — chain attribute or dictionary
+   access to extract one value (e.g., `ideal_gas.solve(...).amount`).
+
+This gives users both the full picture (the table) and a quick way to get
+just one number.
