@@ -16,7 +16,6 @@ You may start by considering the problems in the `/InputProblems/ProblemSets` di
 
 OpenStax University Physics 2:
 
-* 1 Temperature and Heat
 * 2 Kinetic Theory of Gases
 * 3 The First Law of Thermodynamics
 * 4 The Second Law of Thermodynamics
@@ -29,6 +28,10 @@ OpenStax University Physics 2:
 * 13 Electromagnetic Induction (13.1–13.4)
 
 # Done
+
+OpenStax University Physics 2:
+
+* 1 Temperature and Heat
 
 OpenStax University Physics 1:
 

@@ -20,6 +20,8 @@ Documentation for each chapter is added as its features are implemented:
   inertia, torque, rotational dynamics, work, and power.
 - [Angular Momentum](angular_momentum.md) — rolling motion, particle and
   rigid-body angular momentum, conservation, and gyroscope precession.
+- [Temperature and Heat](temperature_heat.md) — temperature scales, thermal
+  expansion, specific heat, calorimetry, phase changes, and heat transfer.
 
 ## Input Formats
 
