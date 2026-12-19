@@ -20,8 +20,6 @@
 - `docs`: strict Zensical build; deploys Pages on `main`.
 - `release`: on PRs after test/docs; builds the package, retests the merge commit,
   and publishes a release.
-- `auto-merge`: on PRs after release; enables GitHub auto-merge (squash) so the
-  PR merges automatically once all required checks pass.
 
 Required checks must pass. SHA-256 repos need `GIT_DEFAULT_HASH=sha256` for
 `actions/checkout`.
