@@ -71,6 +71,9 @@ factors separated (`"2 m s"`); everything else (`m`, `km`, `cm`, `mm`, `hr`,
 parts. The ASCII separator `"+/-"` works in place of `"±"` — no special
 keyboard needed: `Measurement("10.00 +/- 0.10 m")`.
 
+See the [Units Reference](units.md) for every supported unit, its symbol, and
+all alternative names, grouped by subject.
+
 ## Limitations and Assumptions
 
 The package is under active development; coverage of the curriculum grows
