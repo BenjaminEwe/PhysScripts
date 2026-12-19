@@ -9,7 +9,9 @@
 - If asked to commit, include other finished work; exclude junk/scratch files and
   mention them.
 - `origin` and HTTPS credentials are configured. `.secrets/github-pat.txt` is
-  gitignored: never commit or copy the PAT; rotate it immediately if leaked.
+  gitignored: never commit or copy the PAT.
+- When a task is fully complete as per AGENTS.md or per custom user instruction send an auto-merge pull request.
+- Make sure the pull-request has it's branch updated so that it can be merged.
 
 ## CI
 
