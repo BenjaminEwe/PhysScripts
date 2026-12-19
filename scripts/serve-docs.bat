@@ -2,7 +2,7 @@
 REM PhysScripts Documentation Server
 REM Starts a local web server and opens the docs in your browser.
 
-cd /d "%~dp0..\site"
+cd /d "%~dp0docs"
 
 echo Starting PhysScripts documentation server...
 echo.
