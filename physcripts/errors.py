@@ -1,6 +1,6 @@
 """Exception hierarchy.
 
-Following Implementation.md: giving no answer is better than giving a wrong
+Following agents/implementation.md: giving no answer is better than giving a wrong
 answer, so every failure mode raises a specific, descriptive error instead of
 guessing.
 """

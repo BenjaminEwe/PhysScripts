@@ -1,6 +1,6 @@
 """Shared input validation for the Newton's laws chapter.
 
-Following Implementation.md: fail hard on physically invalid input instead
+Following agents/implementation.md: fail hard on physically invalid input instead
 of guessing.
 """
 

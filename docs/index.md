@@ -4,7 +4,7 @@ A set of Python scripts to solve problems in physics, based generally on
 [OpenStax *University Physics*](https://openstax.org/details/books/university-physics-volume-1)
 volumes 1 and 2.
 
-## Available Commands
+## Chapters
 
 Documentation for each chapter is added as its features are implemented:
 
