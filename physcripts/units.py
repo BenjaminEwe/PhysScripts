@@ -152,6 +152,8 @@ def q(value, unit=None):
     Accepted inputs:
 
     * a pint ``Quantity`` — returned unchanged;
+    * a :class:`~physcripts.measurement.Measurement` — its ``.value``
+      Quantity is returned (uncertainty is dropped);
     * a plain number — returned as a dimensionless quantity;
     * a string — a number optionally followed by a unit: ``"2 m"``,
       ``"2m"``, ``"2 meter"``, ``"2 meters"``, ``"9.81 m/s^2"``, ``"220
@@ -169,4 +171,10 @@ def q(value, unit=None):
         return Q_(value, unit)
     if isinstance(value, str):
         return _parse_quantity_string(value)
+    # Duck-type Measurement: has .value and .uncertainty attributes.
+    # Avoids a circular import with measurement.py.
+    if hasattr(value, "value") and hasattr(value, "uncertainty"):
+        inner = value.value
+        if hasattr(inner, "magnitude") and hasattr(inner, "units"):
+            return inner
     return Q_(value)
