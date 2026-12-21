@@ -13,7 +13,52 @@ import math
 import re
 
 from .errors import PhyscriptsError
-from .units import Q_, q
+from .units import Q_, q, ureg
+
+
+# Preferred named units for auto-translation, in order of priority.
+# When a measurement's units match the dimensionality of one of these,
+# it will be automatically converted to the named unit for display.
+_PREFERRED_UNITS = [
+    "N",    # Newton: kg⋅m/s²
+    "J",    # Joule: kg⋅m²/s²  (energy)
+    "W",    # Watt: kg⋅m²/s³   (power)
+    "Pa",   # Pascal: kg/(m⋅s²)
+    "V",    # Volt: kg⋅m²/(A⋅s³)
+    "C",    # Coulomb: A⋅s
+    "F",    # Farad: A²⋅s⁴/(kg⋅m²)
+    "Ω",    # Ohm: kg⋅m²/(A²⋅s³)
+    "S",    # Siemens: A²⋅s³/(kg⋅m²)
+    "Wb",   # Weber: kg⋅m²/(A⋅s²)
+    "T",    # Tesla: kg/(A⋅s²)
+    "H",    # Henry: kg⋅m²/(A²⋅s²)
+    "Hz",   # Hertz: 1/s
+    "Bq",   # Becquerel: 1/s
+    "Gy",   # Gray: m²/s²
+    "Sv",   # Sievert: m²/s²
+    "kat",  # Katal: mol/s
+]
+
+
+def _simplify_units(quantity):
+    """Try to convert a quantity to a preferred named unit.
+
+    If the quantity's dimensionality matches a named unit (e.g., N for
+    kg⋅m/s²), returns the quantity converted to that unit. Otherwise,
+    returns the original quantity unchanged.
+    """
+    if not hasattr(quantity, 'units') or quantity.units == ureg.dimensionless:
+        return quantity
+    
+    for unit_name in _PREFERRED_UNITS:
+        try:
+            # Try to convert - if dimensionalities match, this succeeds
+            converted = quantity.to(unit_name)
+            return converted
+        except Exception:
+            continue
+    
+    return quantity
 
 
 _MEAS_STR_RE = re.compile(
@@ -71,6 +116,10 @@ class Measurement:
     contain a ``±`` separator, the measurement is treated as exact with zero
     uncertainty: ``Measurement("10 m")`` is equivalent to
     ``Measurement("10 m", "0 m")``.
+
+    Units are automatically simplified to named units where possible
+    (e.g., ``kg⋅m/s²`` is displayed as ``N``). The ``repr`` shows a clean
+    format: ``20400.0 N ± 2080.865204668481 N``.
     """
 
     def __init__(self, value, uncertainty=None):
@@ -82,11 +131,11 @@ class Measurement:
             else:
                 # No uncertainty provided: treat as an exact measurement
                 # with zero uncertainty (same units as the value).
-                self.value = q(value)
+                self.value = _simplify_units(q(value))
                 self.uncertainty = Q_(0, self.value.units)
                 return
-        self.value = q(value)
-        self.uncertainty = abs(q(uncertainty))
+        self.value = _simplify_units(q(value))
+        self.uncertainty = _simplify_units(abs(q(uncertainty)))
         # Same-dimensionality check (raises pint DimensionalityError if not).
         (self.value + self.uncertainty).to_base_units()
 
@@ -182,4 +231,7 @@ class Measurement:
         return total / n
 
     def __repr__(self):
-        return f"Measurement({self.value:~P} ± {self.uncertainty:~P})"
+        # Prettier output: just the value ± uncertainty with units,
+        # without the 'Measurement(...)' wrapper.
+        # Units are auto-translated to named units where possible (e.g., N for kg⋅m/s²).
+        return f"{self.value:~P} ± {self.uncertainty:~P}"
