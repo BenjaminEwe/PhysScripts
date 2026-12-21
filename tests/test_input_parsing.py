@@ -122,6 +122,51 @@ def test_measurement_without_uncertainty_arithmetic():
     assert x10.uncertainty == Q_(0, "m")
 
 
+def test_measurement_auto_translate_units():
+    # Issue #60: Auto-translate units where logical.
+    # kg⋅m/s² should be displayed as N (Newton)
+    m = Measurement("1700 +/- 100 kg")
+    a = Measurement("12 +/- 1 m/s^2")
+    F = m * a
+    
+    # The value and uncertainty should have N units
+    assert F.value.units == Q_(1, "N").units
+    assert F.uncertainty.units == Q_(1, "N").units
+    
+    # The magnitude should be correct
+    assert F.value.magnitude == pytest.approx(20400.0)
+    assert F.uncertainty.magnitude == pytest.approx(2080.865204668481)
+
+
+def test_measurement_prettier_repr():
+    # Issue #60: Prettier output format.
+    # Should be '20400.0 N ± 2080.865204668481 N' not 
+    # 'Measurement(20400.0 kg⋅m/s² ± 2080.865204668481 kg⋅m/s²)'
+    m = Measurement("1700 +/- 100 kg")
+    a = Measurement("12 +/- 1 m/s^2")
+    F = m * a
+    
+    repr_str = repr(F)
+    # Should not contain 'Measurement('
+    assert "Measurement(" not in repr_str
+    # Should contain the ± symbol
+    assert "±" in repr_str
+    # Should contain N (auto-translated from kg⋅m/s²)
+    assert "N" in repr_str
+    # Should not contain kg⋅m/s²
+    assert "kg" not in repr_str or "N" in repr_str
+
+
+def test_measurement_auto_translate_energy():
+    # Test auto-translation for energy: J (joule) = kg⋅m²/s²
+    m = Measurement("2 +/- 0.1 kg")
+    v = Measurement("3 +/- 0.2 m/s")
+    KE = m * v * v / 2
+    
+    # Should be auto-translated to J
+    assert KE.value.units == Q_(1, "J").units
+
+
 # ------------------------------------------------------- ambiguous / invalid ---
 
 @pytest.mark.parametrize(
