@@ -32,6 +32,17 @@ also install the runtime dependencies:
 - `sympy` — symbolic mathematics
 - `numpy` — numerical calculations
 
+### Updating to the latest version
+
+To upgrade an existing installation to the latest release, re-run the install
+command with `--upgrade`:
+
+```bash
+python -m pip install --upgrade "https://github.com/BenjaminEwe/PhysScripts/archive/refs/tags/latest.tar.gz"
+```
+
+This will fetch the most recent release and update all dependencies as needed.
+
 ### Development and documentation
 
 To work from a source checkout, clone the repository and install the development
