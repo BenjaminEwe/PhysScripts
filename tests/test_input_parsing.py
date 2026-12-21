@@ -212,3 +212,28 @@ def test_dimension_mismatches_still_raise():
     # (pint DimensionalityError), e.g. a height given in seconds.
     with pytest.raises(Exception):
         freefall.time_to_ground("45 s")
+
+
+# ------------------------------------------------------- Measurement inputs ---
+
+def test_q_accepts_measurement():
+    # Issue #66: q() should extract .value from Measurement objects
+    m = Measurement("10 m/s")
+    result = q(m)
+    assert result == Q_(10, "m/s")
+    assert isinstance(result, Q_.__mro__[1])  # pint Quantity
+
+
+def test_projectile_accepts_measurements():
+    # Issue #66: projectile.range() should accept Measurement inputs
+    from physcripts.kinematics_2d import projectile
+    
+    vels = [Measurement("10 m/s"), Measurement("11 m/s"), Measurement("12 m/s")]
+    angs = [Measurement("40 degree"), Measurement("50 degree"), Measurement("60 degree")]
+    
+    for v in vels:
+        for ang in angs:
+            result = projectile.range(v, ang)
+            assert isinstance(result, Q_.__mro__[1])  # pint Quantity
+            assert result.magnitude > 0
+            assert result.units == Q_(1, "m").units
