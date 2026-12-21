@@ -5,8 +5,10 @@ name: CI
 #   - test:    pytest across the supported Python versions
 #   - docs:    strict Zensical site build (deploys to Pages on main pushes)
 #   - release: build the package, run the tests once more on the pull
-#              request's merge commit, and publish a GitHub release --
-#              only after both `test` and `docs` have succeeded.
+#              request's merge commit, and publish a GitHub release -- plus a
+#              second release under the mutable `latest` tag, which the README
+#              install URL uses -- only after both `test` and `docs` have
+#              succeeded.
 #
 # GitHub required status checks gate merging on "pytest (Python 3.12)",
 # "pytest (Python 3.13)", "pytest (Python 3.14)", "Build Zensical site" and
@@ -163,13 +165,29 @@ jobs:
             dist/*
             docs.zip
 
+      # Also publish under the mutable `latest` tag: delete any previous
+      # `latest` release, force-move the tag to this build's commit, and
+      # recreate the release with the same files and notes. The install URL
+      # in the README then always tracks the newest release.
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_TAG: v${{ env.VERSION }}-${{ github.run_number }}
+        run: |
+          gh release delete latest --yes 2>/dev/null || true
+          git tag -f latest "${{ github.sha }}"
+          git push --force origin refs/tags/latest
+          gh release view "$VERSION_TAG" --json body --jq .body > notes.md
+          gh release create latest dist/* docs.zip --title "Latest (v${{ env.VERSION }})" --notes-file notes.md
+
       - name: Append install command to release notes
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: v${{ env.VERSION }}-${{ github.run_number }}
         run: |
-          gh release view "$TAG" --json body --jq .body > notes.md
-          printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$TAG" >> notes.md
-          printf '\nOffline docs: download `docs.zip` below. On Windows, double-click `START-HERE.bat` to launch a local server and open the docs in your browser. See `README.txt` for details.\n' >> notes.md
-          gh release edit "$TAG" --notes-file notes.md
+          for tag in "v${{ env.VERSION }}-${{ github.run_number }}" latest; do
+            gh release view "$tag" --json body --jq .body > notes.md
+            printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$tag" >> notes.md
+            printf '\nOffline docs: download `docs.zip` below. On Windows, double-click `START-HERE.bat` to launch a local server and open the docs in your browser. See `README.txt` for details.\n' >> notes.md
+            gh release edit "$tag" --notes-file notes.md
+          done
