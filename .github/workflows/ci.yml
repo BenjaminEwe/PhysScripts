@@ -133,9 +133,16 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
 
-      - name: Read package version
+      - name: Stamp release version
+        # Every published release needs a unique, strictly increasing version:
+        # `pip install --upgrade <url>` skips releases whose version matches
+        # the installed one, so a constant version would never update users.
+        # Keep the base version in pyproject.toml and append .post<run_number>
+        # (a PEP 440 post release) for each published release.
         run: |
-          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          base=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          version="${base}.post${GITHUB_RUN_NUMBER}"
+          sed -i "s/^version = .*/version = \"${version}\"/" pyproject.toml
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Build sdist and wheel
@@ -158,8 +165,8 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.VERSION }}-${{ github.run_number }}
-          name: v${{ env.VERSION }}-${{ github.run_number }}
+          tag_name: v${{ env.VERSION }}
+          name: v${{ env.VERSION }}
           # Tag the pull request's merge commit (github.sha), not the default
           # branch: the release assets were built from that commit, and the
           # `latest` release below is tagged the same way, so all three agree.
@@ -176,7 +183,7 @@ jobs:
       - name: Publish latest release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION_TAG: v${{ env.VERSION }}-${{ github.run_number }}
+          VERSION_TAG: v${{ env.VERSION }}
         run: |
           gh release delete latest --yes 2>/dev/null || true
           git tag -f latest "${{ github.sha }}"
@@ -189,7 +196,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          for tag in "v${{ env.VERSION }}-${{ github.run_number }}" latest; do
+          for tag in "v${{ env.VERSION }}" latest; do
             gh release view "$tag" --json body --jq .body > notes.md
             printf '\nInstall: `pip install https://github.com/%s/archive/refs/tags/%s.tar.gz`\n' "$REPO" "$tag" >> notes.md
             printf '\nOffline docs: download `docs.zip` below. On Windows, double-click `START-HERE.bat` to launch a local server and open the docs in your browser. See `README.txt` for details.\n' >> notes.md

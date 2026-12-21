@@ -35,13 +35,16 @@ also install the runtime dependencies:
 ### Updating to the latest version
 
 To upgrade an existing installation to the latest release, re-run the install
-command with `--upgrade`:
+command with `--upgrade` and `--no-cache-dir`:
 
 ```bash
-python -m pip install --upgrade "https://github.com/BenjaminEwe/PhysScripts/archive/refs/tags/latest.tar.gz"
+python -m pip install --upgrade --no-cache-dir "https://github.com/BenjaminEwe/PhysScripts/archive/refs/tags/latest.tar.gz"
 ```
 
-This will fetch the most recent release and update all dependencies as needed.
+Each release carries a unique version (`<base>.post<N>`), so `--upgrade` always
+detects new releases. `--no-cache-dir` is needed because the `latest` URL is
+mutable: without it, pip may reuse a cached build of an older release instead
+of downloading the new tarball.
 
 ### Development and documentation
 
