@@ -17,13 +17,15 @@ See the [documentation](docs/index.md) for chapter guides and examples.
 
 ### Install from GitHub
 
-Install a released package directly from GitHub with pip:
+Install the latest released package directly from GitHub with pip:
 
 ```bash
-python -m pip install "https://github.com/BenjaminEwe/PhysScripts/archive/refs/tags/v0.1.0-68.tar.gz"
+python -m pip install "https://github.com/BenjaminEwe/PhysScripts/archive/refs/tags/latest.tar.gz"
 ```
 
-Replace `v0.1.0-68` with the tag of the release you want to install. pip will
+The `latest` tag always points at the most recent release. To install a
+specific release instead, replace `latest` with that release's tag (see the
+[releases page](https://github.com/BenjaminEwe/PhysScripts/releases)). pip will
 also install the runtime dependencies:
 
 - `pint` — units and quantity handling
