@@ -5,10 +5,10 @@ name: CI
 #   - test:    pytest across the supported Python versions
 #   - docs:    strict Zensical site build (deploys to Pages on main pushes)
 #   - release: build the package, run the tests once more on the pull
-#              request's merge commit, and publish a GitHub release -- plus a
-#              second release under the mutable `latest` tag, which the README
-#              install URL uses -- only after both `test` and `docs` have
-#              succeeded.
+#              request's merge commit, and publish a GitHub release tagged at
+#              that commit -- plus a second release under the mutable `latest`
+#              tag (also at that commit), which the README install URL uses --
+#              only after both `test` and `docs` have succeeded.
 #
 # GitHub required status checks gate merging on "pytest (Python 3.12)",
 # "pytest (Python 3.13)", "pytest (Python 3.14)", "Build Zensical site" and
@@ -160,6 +160,10 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}-${{ github.run_number }}
           name: v${{ env.VERSION }}-${{ github.run_number }}
+          # Tag the pull request's merge commit (github.sha), not the default
+          # branch: the release assets were built from that commit, and the
+          # `latest` release below is tagged the same way, so all three agree.
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             dist/*
