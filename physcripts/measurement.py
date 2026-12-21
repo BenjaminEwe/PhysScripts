@@ -66,6 +66,11 @@ class Measurement:
     ``uncertainty`` left out; the trailing unit then applies to both parts.
     The ASCII separator ``"+/-"`` (or ``"-/+"``) works in place of ``"±"``:
     ``Measurement("10.00 +/- 0.10 m")``.
+
+    If no uncertainty is provided (or it is ``None``) and the value does not
+    contain a ``±`` separator, the measurement is treated as exact with zero
+    uncertainty: ``Measurement("10 m")`` is equivalent to
+    ``Measurement("10 m", "0 m")``.
     """
 
     def __init__(self, value, uncertainty=None):
@@ -75,10 +80,11 @@ class Measurement:
             ):
                 value, uncertainty = _split_measurement_string(value)
             else:
-                raise PhyscriptsError(
-                    "Measurement requires an uncertainty, e.g. "
-                    "Measurement('10.0 m', '0.1 m') or Measurement('10.0 ± 0.1 m')"
-                )
+                # No uncertainty provided: treat as an exact measurement
+                # with zero uncertainty (same units as the value).
+                self.value = q(value)
+                self.uncertainty = Q_(0, self.value.units)
+                return
         self.value = q(value)
         self.uncertainty = abs(q(uncertainty))
         # Same-dimensionality check (raises pint DimensionalityError if not).
