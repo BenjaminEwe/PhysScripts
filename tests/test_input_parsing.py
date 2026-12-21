@@ -89,6 +89,39 @@ def test_measurement_accepts_strings():
         assert m3.uncertainty == Q_(0.1, "m")
 
 
+def test_measurement_without_uncertainty():
+    # Issue #62: Measurement should not require an uncertainty.
+    # When no uncertainty is provided, it defaults to zero (exact value).
+    m = Measurement("10 m")
+    assert m.value == Q_(10, "m")
+    assert m.uncertainty == Q_(0, "m")
+
+    # Also works with explicit None
+    m2 = Measurement("10 m", None)
+    assert m2.value == Q_(10, "m")
+    assert m2.uncertainty == Q_(0, "m")
+
+    # Works with pint Quantities
+    m3 = Measurement(Q_(10, "m"))
+    assert m3.value == Q_(10, "m")
+    assert m3.uncertainty == Q_(0, "m")
+
+    # Works with plain numbers (dimensionless)
+    m4 = Measurement(10)
+    assert m4.value == Q_(10)
+    assert m4.uncertainty == Q_(0)
+
+
+def test_measurement_without_uncertainty_arithmetic():
+    # The issue's example code should work:
+    # exact measurements (zero uncertainty) propagate correctly
+    x0 = Measurement("10 m")
+    x4 = x0 + Measurement("4 s") * Measurement("4 m/s")
+    x10 = x4 + Measurement("6 s") * (Measurement("4 m/s") + Measurement("10 m/s") / 2)
+    assert x10.value == Q_(80, "m")
+    assert x10.uncertainty == Q_(0, "m")
+
+
 # ------------------------------------------------------- ambiguous / invalid ---
 
 @pytest.mark.parametrize(
